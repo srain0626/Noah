@@ -480,6 +480,11 @@ def _build_mock_adsk():
             assert profs, "createInput received empty profiles"
             return _ExtrudeInput(profs, op)
 
+        def addSimple(self, prof_or_coll, dist_vi: _ValueInput, op: int) -> _ExtrudeFeature:
+            ei = self.createInput(prof_or_coll, op)
+            ei.setDistanceExtent(False, dist_vi)
+            return self.add(ei)
+
         def add(self, ei: _ExtrudeInput) -> _ExtrudeFeature:
             assert abs(ei.dist) > 1e-6, "Extrude distance must be non-zero"
             feat_aabb = _profile_extrude_aabb(ei.profiles[0], ei.dist)
@@ -854,4 +859,36 @@ def test_1b2_herringbone_gear_script_fast_and_meshing_verified() -> None:
                 for x, y in pt:
                     if math.hypot(x, y) > r_tip_ring:
                         assert any(_pip(x, y, rs) for rs in r_all), f"Planet-Ring collision at {p_ang}° frac={frac}"
+
+
+def test_1b3_carrier_output_hub_monolithic_and_non_overlapping(monkeypatch: pytest.MonkeyPatch) -> None:
+    r1b3 = json.loads(
+        (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b3-carrier-hub.json").read_text(encoding="utf-8")
+    )
+    step5_code = r1b3["steps"][5]["showMeScript"]
+    assert "JoinFeatureOperation" in step5_code
+    assert "NewBodyFeatureOperation" not in step5_code
+
+    adsk_mod, core_mod, fusion_mod, app_cls = _build_mock_adsk()
+    monkeypatch.setitem(sys.modules, "adsk", adsk_mod)
+    monkeypatch.setitem(sys.modules, "adsk.core", core_mod)
+    monkeypatch.setitem(sys.modules, "adsk.fusion", fusion_mod)
+
+    app = app_cls()
+    app_cls._current = app
+    root = app.activeProduct.rootComponent
+    for idx, step in enumerate(r1b3["steps"]):
+        ns: dict = {}
+        exec(compile(step["showMeScript"], f"1b3_step{idx}", "exec"), ns)
+        ns["run"]("")
+
+    assert root.bRepBodies.count == 2
+    by_name = {b.name: b for b in root.bRepBodies}
+    assert set(by_name.keys()) == {"Carrier_Output_Hub", "Output_Bearing_Cap"}
+    assert by_name["Carrier_Output_Hub"].aabb == pytest.approx(
+        (-2.499, -2.499, 4.25, 2.499, 2.499, 5.20), abs=1e-6
+    )
+    assert by_name["Output_Bearing_Cap"].aabb == pytest.approx(
+        (-4.25, -4.25, 4.25, 4.25, 4.25, 5.00), abs=1e-6
+    )
 

@@ -99,7 +99,7 @@ def run(_context: str):
     ec.color = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_cap, c_cap, c_cap, c_cap, 0.2, 0.2)
     ec.isSelectable = False
 
-    hub = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 4.25), 2.499, adsk.core.Point3D.create(0, 0, 5.0), 2.499)
+    hub = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 4.30), 2.499, adsk.core.Point3D.create(0, 0, 5.0), 2.499)
     pilot = tb.createCylinderOrCone(adsk.core.Point3D.create(0, 0, 5.0), 0.9975, adsk.core.Point3D.create(0, 0, 5.2), 0.9975)
     c_hub = adsk.core.Color.create(120, 200, 155, 52)
     eff = adsk.fusion.CustomGraphicsBasicMaterialColorEffect.create(c_hub, c_hub, c_hub, c_hub, 0.2, 0.24)
@@ -755,17 +755,27 @@ def run(_context: str):
     + """
 def run(_context: str):
     app, _d, root = _init()
-    sk = root.sketches.add(_offset_plane(root, 4.25))
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.499)
-    ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(0.75), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    hub = ext.bodies.item(0)
-    hub.name = 'Output_Hub'
+    car = _find_body(root, 'Planet_Carrier')
+    sk_j = root.sketches.add(_offset_plane(root, 4.30))
+    sk_j.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.499)
+    sk_j.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.30)
+    ej = root.features.extrudeFeatures.createInput(_ring_profile(sk_j), adsk.fusion.FeatureOperations.JoinFeatureOperation)
+    ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.35))
+    ej.participantBodies = [car]
+    root.features.extrudeFeatures.add(ej)
+    sk_f = root.sketches.add(_offset_plane(root, 4.65))
+    sk_f.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.499)
+    ef = root.features.extrudeFeatures.createInput(sk_f.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)
+    ef.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.35))
+    ef.participantBodies = [car]
+    root.features.extrudeFeatures.add(ef)
     sk_p = root.sketches.add(_offset_plane(root, 5.00))
     sk_p.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.9975)
     ep = root.features.extrudeFeatures.createInput(sk_p.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)
     ep.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.20))
-    ep.participantBodies = [hub]
+    ep.participantBodies = [car]
     root.features.extrudeFeatures.add(ep)
+    car.name = 'Carrier_Output_Hub'
     if app.activeViewport:
         app.activeViewport.fit()
 """,
@@ -773,7 +783,9 @@ def run(_context: str):
     + """
 def run(_context: str):
     app, _d, root = _init()
-    hub = _find_body(root, 'Output_Hub')
+    hub = _find_body(root, 'Carrier_Output_Hub')
+    if hub is None:
+        hub = _find_body(root, 'Planet_Carrier')
     sk = root.sketches.add(_offset_plane(root, 5.00))
     for k in range(6):
         a = math.radians(30.0 + 60.0 * k)
