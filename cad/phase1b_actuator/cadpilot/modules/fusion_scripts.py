@@ -323,101 +323,214 @@ def run(_context: str):
 SHOWME_1B2_STEP1 = (
     _COMMON_HDR
     + """
-def _gear_pts_cm(z_teeth, mt_mm, xn, is_int=False, n_inv=10):
+def _inv(a):
+    return math.tan(a) - a
+
+def _solve_inv(t, a0):
+    a = a0
+    for _ in range(40):
+        e = _inv(a) - t
+        if abs(e) < 1e-13:
+            break
+        a -= e / (math.tan(a) ** 2)
+    return a
+
+def _single_poly_mm(z_teeth, xn, is_int, phase_deg, clr_mm, bl_mm, n_inv=4):
+    mt = 0.90
     alpha_n = math.radians(20.0)
     beta = math.radians(22.0)
-    mn = mt_mm * math.cos(beta)
+    mn = mt * math.cos(beta)
     alpha_t = math.atan(math.tan(alpha_n) / math.cos(beta))
-    rp = 0.5 * mt_mm * z_teeth
+    d = mt * z_teeth
+    rp = 0.5 * d
     rb = rp * math.cos(alpha_t)
-    sign = -1.0 if is_int else 1.0
-    ra = rp + (1.0 + sign * xn) * mn
-    rf = rp - (1.25 - sign * xn) * mn
-    if is_int:
-        ra, rf = rf, ra
-    inv_a = math.tan(alpha_t) - alpha_t
-    half_t = (math.pi / (2.0 * z_teeth)) + (2.0 * xn * math.tan(alpha_n) / z_teeth)
-    if is_int:
-        half_t = (math.pi / z_teeth) - half_t
-    pts = []
-    for k in range(z_teeth):
-        ang0 = 2.0 * math.pi * k / z_teeth
-        r_start = max(rb + 0.02, rf if not is_int else ra)
-        r_end = ra if not is_int else rf
-        right = []
-        for i in range(n_inv):
-            r = r_start + (r_end - r_start) * i / (n_inv - 1)
-            phi = math.acos(min(1.0, rb / r))
-            inv_p = math.tan(phi) - phi
-            th = ang0 - half_t - (inv_p - inv_a)
-            right.append((r * 0.1 * math.cos(th), r * 0.1 * math.sin(th)))
-        left = [(x, -y) for x, y in reversed(right)]
-        for x, y in right:
-            pts.append(adsk.core.Point3D.create(x, y, 0))
-        if abs(r_start - (rf if not is_int else ra)) > 0.05:
-            r_root = (rf if not is_int else ra) * 0.1
-            pts.append(adsk.core.Point3D.create(r_root * math.cos(ang0 + half_t), r_root * math.sin(ang0 + half_t), 0))
-        for x, y in left:
-            c, s = math.cos(2.0 * ang0), math.sin(2.0 * ang0)
-            pts.append(adsk.core.Point3D.create(x * c - y * s, x * s + y * c, 0))
-    return pts
+    c = math.radians(phase_deg)
+    if not is_int:
+        r_tip = 0.5 * (d + 2.0 * mn * (1.0 + xn)) - clr_mm
+        r_root = 0.5 * (d - 2.0 * mn * (1.25 - xn)) - clr_mm
+        s_t = mt * (math.pi * 0.5 + 2.0 * xn * math.tan(alpha_n)) - bl_mm
+        hab = (s_t * 0.5) / rp + _inv(alpha_t)
+        r0 = max(r_root, rb)
+        flank = [
+            (r0 + (r_tip - r0) * i / (n_inv - 1), _inv(math.acos(min(1.0, rb / (r0 + (r_tip - r0) * i / (n_inv - 1))))))
+            for i in range(n_inv)
+        ]
+        r_embed = r_root - 0.35
+        pts = [(r_embed * math.cos(c - hab), r_embed * math.sin(c - hab))]
+        if r_root < rb - 1e-4:
+            pts.append((r_root * math.cos(c - hab), r_root * math.sin(c - hab)))
+        for r, ia in flank:
+            ang = c - (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        for r, ia in reversed(flank):
+            ang = c + (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        if r_root < rb - 1e-4:
+            pts.append((r_root * math.cos(c + hab), r_root * math.sin(c + hab)))
+        pts.append((r_embed * math.cos(c + hab), r_embed * math.sin(c + hab)))
+        return pts, r_root, r_tip
+    else:
+        r_tip = 0.5 * (d - 2.0 * mn * (1.0 - xn)) + clr_mm
+        r_root = 0.5 * (d + 2.0 * mn * (1.25 + xn)) + clr_mm
+        e_t = mt * (math.pi * 0.5 + 2.0 * xn * math.tan(alpha_n)) + bl_mm
+        hab = (e_t * 0.5) / rp + _inv(alpha_t)
+        r0 = max(r_tip, rb)
+        flank = [
+            (r0 + (r_root - r0) * i / (n_inv - 1), _inv(math.acos(min(1.0, rb / (r0 + (r_root - r0) * i / (n_inv - 1))))))
+            for i in range(n_inv)
+        ]
+        r_in_cut = r_tip - 0.60
+        half_ang_tip = hab - flank[0][1]
+        pts = [(r_in_cut * math.cos(c - half_ang_tip), r_in_cut * math.sin(c - half_ang_tip))]
+        for r, ia in flank:
+            ang = c - (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        for r, ia in reversed(flank):
+            ang = c + (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        pts.append((r_in_cut * math.cos(c + half_ang_tip), r_in_cut * math.sin(c + half_ang_tip)))
+        return pts, r_root, r_tip
 
-def _loft_half(root, z_teeth, mt_mm, xn, z0_mm, z1_mm, twist_deg, is_int=False, bore_mm=None, od_mm=None):
-    pts = _gear_pts_cm(z_teeth, mt_mm, xn, is_int=is_int)
-    def _mk(z_mm, rot_deg):
-        sk = root.sketches.add(_offset_plane(root, z_mm * 0.1))
-        oc = adsk.core.ObjectCollection.create()
-        rad = math.radians(rot_deg)
-        c, s = math.cos(rad), math.sin(rad)
-        for p in pts:
-            oc.add(adsk.core.Point3D.create(p.x * c - p.y * s, p.x * s + p.y * c, 0))
-        oc.add(oc.item(0))
-        sk.sketchCurves.sketchFittedSplines.add(oc)
-        if bore_mm:
-            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), bore_mm * 0.05)
-        if od_mm:
-            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), od_mm * 0.05)
-        return _ring_profile(sk)
-    p0 = _mk(z0_mm, 0.0)
-    p1 = _mk(z1_mm, twist_deg)
+def _draw_poly_cm(sk, pts_mm):
+    sk.isComputeDeferred = True
+    try:
+        lines = sk.sketchCurves.sketchLines
+        p0 = adsk.core.Point3D.create(pts_mm[0][0] * 0.1, pts_mm[0][1] * 0.1, 0)
+        p1 = adsk.core.Point3D.create(pts_mm[1][0] * 0.1, pts_mm[1][1] * 0.1, 0)
+        first = lines.addByTwoPoints(p0, p1)
+        prev = first
+        for x, y in pts_mm[2:]:
+            prev = lines.addByTwoPoints(prev.endSketchPoint, adsk.core.Point3D.create(x * 0.1, y * 0.1, 0))
+        lines.addByTwoPoints(prev.endSketchPoint, first.startSketchPoint)
+    finally:
+        sk.isComputeDeferred = False
+
+def _loft_single_to_temp(root, tb, pts0, z0_mm, pts1, z1_mm):
+    pl0 = _offset_plane(root, z0_mm * 0.1)
+    pl1 = _offset_plane(root, z1_mm * 0.1)
+    sk0 = root.sketches.add(pl0)
+    _draw_poly_cm(sk0, pts0)
+    sk1 = root.sketches.add(pl1)
+    _draw_poly_cm(sk1, pts1)
     li = root.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    li.loftSections.add(p0)
-    li.loftSections.add(p1)
+    li.loftSections.add(sk0.profiles.item(0))
+    li.loftSections.add(sk1.profiles.item(0))
     li.isSolid = True
-    return root.features.loftFeatures.add(li).bodies.item(0)
+    feat = root.features.loftFeatures.add(li)
+    temp = tb.copy(feat.bodies.item(0))
+    feat.deleteMe()
+    sk1.deleteMe()
+    sk0.deleteMe()
+    pl1.deleteMe()
+    pl0.deleteMe()
+    return temp
 
-def _combine(root, target, tool):
-    tc = adsk.core.ObjectCollection.create()
-    tc.add(tool)
-    ci = root.features.combineFeatures.createInput(target, tc)
-    ci.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
-    root.features.combineFeatures.add(ci)
+def _hollow_cyl(tb, z0_cm, z1_cm, r_out_cm, r_in_cm):
+    outer = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0, 0, z0_cm), r_out_cm,
+        adsk.core.Point3D.create(0, 0, z1_cm), r_out_cm,
+    )
+    inner = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0, 0, z0_cm - 0.02), r_in_cm,
+        adsk.core.Point3D.create(0, 0, z1_cm + 0.02), r_in_cm,
+    )
+    tb.booleanOperation(outer, inner, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+    return outer
+
+def _build_ext_gear_temp(root, tb, z_teeth, xn, tw_deg, phase_deg, bore_mm, dx_mm=0.0):
+    pts_lo0, r_root, _ = _single_poly_mm(z_teeth, xn, False, phase_deg, 0.0, 0.06)
+    pts_apex, _, _ = _single_poly_mm(z_teeth, xn, False, phase_deg + tw_deg, 0.0, 0.06)
+    t_lo = _loft_single_to_temp(root, tb, pts_lo0, 32.5, pts_apex, 37.5)
+    t_hi = _loft_single_to_temp(root, tb, pts_apex, 37.5, pts_lo0, 42.5)
+    combined = tb.copy(t_lo)
+    ok_u = tb.booleanOperation(combined, tb.copy(t_hi), adsk.fusion.BooleanTypes.UnionBooleanType)
+    hub = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0, 0, 3.25), r_root * 0.1,
+        adsk.core.Point3D.create(0, 0, 4.25), r_root * 0.1,
+    )
+    bore = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0, 0, 3.20), bore_mm * 0.05,
+        adsk.core.Point3D.create(0, 0, 4.30), bore_mm * 0.05,
+    )
+    tb.booleanOperation(hub, bore, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+    z_axis = adsk.core.Vector3D.create(0, 0, 1)
+    origin = adsk.core.Point3D.create(0, 0, 0)
+    for k in range(z_teeth):
+        mat = adsk.core.Matrix3D.create()
+        mat.setToRotation(2.0 * math.pi * k / z_teeth, z_axis, origin)
+        if ok_u:
+            cp = tb.copy(combined)
+            tb.transform(cp, mat)
+            tb.booleanOperation(hub, cp, adsk.fusion.BooleanTypes.UnionBooleanType)
+        else:
+            c1 = tb.copy(t_lo)
+            tb.transform(c1, mat)
+            tb.booleanOperation(hub, c1, adsk.fusion.BooleanTypes.UnionBooleanType)
+            c2 = tb.copy(t_hi)
+            tb.transform(c2, mat)
+            tb.booleanOperation(hub, c2, adsk.fusion.BooleanTypes.UnionBooleanType)
+    if abs(dx_mm) > 1e-6:
+        mv = adsk.core.Matrix3D.create()
+        mv.translation = adsk.core.Vector3D.create(dx_mm * 0.1, 0, 0)
+        tb.transform(hub, mv)
+    return hub
 
 def run(_context: str):
     app, _d, root = _init()
-    tan_b = math.tan(math.radians(22.0))
-    tw_s = math.degrees(5.0 * tan_b / 5.4)
-    tw_p = -math.degrees(5.0 * tan_b / 13.5)
-    tw_r = math.degrees(5.0 * tan_b / 32.4)
-    s1 = _loft_half(root, 12, 0.90, 0.28, 32.5, 37.5, tw_s, bore_mm=5.05)
-    s2 = _loft_half(root, 12, 0.90, 0.28, 42.5, 37.5, tw_s, bore_mm=5.05)
-    _combine(root, s1, s2)
-    s1.name = 'Sun_12T'
-    p1 = _loft_half(root, 30, 0.90, 0.0, 32.5, 37.5, tw_p, bore_mm=5.05)
-    p2 = _loft_half(root, 30, 0.90, 0.0, 42.5, 37.5, tw_p, bore_mm=5.05)
-    _combine(root, p1, p2)
-    mv = adsk.core.ObjectCollection.create()
-    mv.add(p1)
-    xf = adsk.core.Matrix3D.create()
-    xf.translation = adsk.core.Vector3D.create(1.9125, 0, 0)
-    mi = root.features.moveFeatures.createInput2(mv)
-    mi.defineAsFreeMove(xf)
-    root.features.moveFeatures.add(mi)
-    p1.name = 'Planet_30T_1'
-    rl = _loft_half(root, 72, 0.90, 0.28, 30.5, 37.5, tw_r, is_int=True, od_mm=85.0)
-    rl.name = 'Ring_72T_Lower'
-    ru = _loft_half(root, 72, 0.90, 0.28, 42.5, 37.5, tw_r, is_int=True, od_mm=85.0)
-    ru.name = 'Ring_72T_Upper'
+    tb = adsk.fusion.TemporaryBRepManager.get()
+    alpha_n = math.radians(20.0)
+    beta = math.radians(22.0)
+    alpha_t = math.atan(math.tan(alpha_n) / math.cos(beta))
+    awt = _solve_inv(_inv(alpha_t) + 2.0 * 0.28 * math.tan(alpha_n) / 42.0, alpha_t)
+    a_work = (0.90 * 42.0 * 0.5) * math.cos(alpha_t) / math.cos(awt)
+
+    tan_b = math.tan(beta)
+    tw_s = math.degrees(5.0 * tan_b / (0.5 * 0.90 * 12))
+    tw_p = -math.degrees(5.0 * tan_b / (0.5 * 0.90 * 30))
+    tw_r = -math.degrees(5.0 * tan_b / (0.5 * 0.90 * 72))
+
+    sun_tb = _build_ext_gear_temp(root, tb, 12, 0.28, tw_s, 0.0, 5.05, dx_mm=0.0)
+    pln_tb = _build_ext_gear_temp(root, tb, 30, 0.00, tw_p, 6.0, 8.40, dx_mm=a_work)
+
+    r_phase = 2.5
+    pts_r_lo0, r_root_r, r_tip_r = _single_poly_mm(72, 0.28, True, r_phase + tw_r * (-0.10 / 5.0), 0.06, 0.06)
+    pts_r_lo1, _, _ = _single_poly_mm(72, 0.28, True, r_phase + tw_r * (5.10 / 5.0), 0.06, 0.06)
+    sp_lo = _loft_single_to_temp(root, tb, pts_r_lo0, 32.40, pts_r_lo1, 37.60)
+    ring_lo = _hollow_cyl(tb, 3.25, 3.75, 4.25, r_tip_r * 0.1)
+
+    pts_r_hi0, _, _ = _single_poly_mm(72, 0.28, True, r_phase + tw_r * (5.10 / 5.0), 0.06, 0.06)
+    pts_r_hi1, _, _ = _single_poly_mm(72, 0.28, True, r_phase + tw_r * (-0.10 / 5.0), 0.06, 0.06)
+    sp_hi = _loft_single_to_temp(root, tb, pts_r_hi0, 37.40, pts_r_hi1, 42.60)
+    ring_hi = _hollow_cyl(tb, 3.75, 4.25, 4.25, r_tip_r * 0.1)
+
+    z_axis = adsk.core.Vector3D.create(0, 0, 1)
+    origin = adsk.core.Point3D.create(0, 0, 0)
+    for k in range(72):
+        mat = adsk.core.Matrix3D.create()
+        mat.setToRotation(2.0 * math.pi * k / 72.0, z_axis, origin)
+        c_lo = tb.copy(sp_lo)
+        tb.transform(c_lo, mat)
+        tb.booleanOperation(ring_lo, c_lo, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+        c_hi = tb.copy(sp_hi)
+        tb.transform(c_hi, mat)
+        tb.booleanOperation(ring_hi, c_hi, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+
+    skirt_lo = _hollow_cyl(tb, 3.05, 3.255, 4.25, r_root_r * 0.1)
+    tb.booleanOperation(ring_lo, skirt_lo, adsk.fusion.BooleanTypes.UnionBooleanType)
+
+    bf = root.features.baseFeatures.add()
+    bf.startEdit()
+    try:
+        for name, tb_body in [
+            ('Sun_12T', sun_tb),
+            ('Planet_30T_1', pln_tb),
+            ('Ring_72T_Lower', ring_lo),
+            ('Ring_72T_Upper', ring_hi),
+        ]:
+            b = root.bRepBodies.add(tb_body, bf)
+            b.name = name
+    finally:
+        bf.finishEdit()
     if app.activeViewport:
         app.activeViewport.fit()
 """
@@ -466,8 +579,8 @@ def run(_context: str):
     pl_body = _find_body(root, 'Planet_30T_1')
     for z_cm, dist in [(4.25, -0.4), (3.25, 0.4)]:
         sk = root.sketches.add(_offset_plane(root, z_cm))
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.5075)
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.9125, 0, 0), 0.420)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.91252, 0, 0), 0.5075)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.91252, 0, 0), 0.420)
         ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)
         ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(dist))
         ei.participantBodies = [pl_body]

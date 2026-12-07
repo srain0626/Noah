@@ -37,6 +37,7 @@ XN_PLANET: float = 0.00
 XN_RING: float = 0.28
 
 DEFAULT_RADIAL_CLEARANCE_MM: float = 0.06  # 3D 프린팅(PA6-CF/PETG-CF) 내치 반경 클리어런스
+DEFAULT_BACKLASH_MM: float = 0.06          # 3D 프린팅 접선 방향 백래시 (피치원 치두께/치홈 각 0.06 mm)
 
 # Z-Axis Stackup Coordinates (mm, Z=0.0 at rear cover mounting datum — Act-B 50mm)
 Z_MESH_START_MM: float = 32.5
@@ -48,8 +49,8 @@ Z_RING_HOUSING_END_MM: float = 42.5
 RING_OUTER_DIAMETER_MM: float = 85.0
 STATOR_BOLT_PCD_MM: float = 76.0
 STATOR_BOLT_HOLE_MM: float = 3.4
-SUN_BORE_DIAMETER_MM: float = 5.15
-PLANET_BORE_DIAMETER_MM: float = 10.15
+SUN_BORE_DIAMETER_MM: float = 5.05
+PLANET_BORE_DIAMETER_MM: float = 8.40
 
 
 @dataclass(frozen=True)
@@ -243,6 +244,7 @@ def generate_gear_profile_loop_mm(
     phase_deg: float = 0.0,
     radial_clearance_mm: float = 0.0,
     involute_samples: int = 8,
+    backlash_mm: float = 0.0,
 ) -> List[Tuple[float, float]]:
     """Generate a closed 2D tooth boundary [(x_mm, y_mm), ...] for external or internal gear."""
     r_pitch = spec.d_mm / 2.0
@@ -253,7 +255,7 @@ def generate_gear_profile_loop_mm(
         r_tip = spec.da_mm / 2.0 - radial_clearance_mm
         r_root = spec.df_mm / 2.0 - radial_clearance_mm
         # Transverse circular tooth half-angle at pitch circle
-        s_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad))
+        s_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad)) - backlash_mm
         half_tooth_pitch_rad = (s_t / 2.0) / r_pitch
         half_angle_base = half_tooth_pitch_rad + involute(alpha_t_rad)
     else:
@@ -261,7 +263,7 @@ def generate_gear_profile_loop_mm(
         r_tip = spec.da_mm / 2.0 + radial_clearance_mm
         r_root = spec.df_mm / 2.0 + radial_clearance_mm
         # Space width at pitch circle matches mating external tooth thickness
-        e_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad))
+        e_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad)) + backlash_mm
         half_space_pitch_rad = (e_t / 2.0) / r_pitch
         half_angle_base = half_space_pitch_rad + involute(alpha_t_rad)
 
@@ -316,17 +318,77 @@ def _mm_to_cm(val_mm: float) -> float:
     return val_mm * 0.1
 
 
-def _draw_closed_loop_cm(sketch, pts_mm: List[Tuple[float, float]], offset_x_mm: float = 0.0, offset_y_mm: float = 0.0):
+def _single_poly_mm(
+    spec: GearSpec,
+    alpha_t_rad: float,
+    phase_deg: float = 0.0,
+    radial_clearance_mm: float = 0.0,
+    backlash_mm: float = DEFAULT_BACKLASH_MM,
+    n_inv: int = 4,
+) -> Tuple[List[Tuple[float, float]], float, float]:
+    """Generate a single closed tooth (external) or tooth-space (internal) polygon in mm."""
+    r_pitch = spec.d_mm / 2.0
+    r_base = spec.db_mm / 2.0
+    alpha_n_rad = math.radians(ALPHA_N_DEG)
+    c = math.radians(phase_deg)
+
+    if not spec.is_internal:
+        r_tip = spec.da_mm / 2.0 - radial_clearance_mm
+        r_root = spec.df_mm / 2.0 - radial_clearance_mm
+        s_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad)) - backlash_mm
+        hab = (s_t / 2.0) / r_pitch + involute(alpha_t_rad)
+        flank = _involute_polar_points(r_base, max(r_root, r_base), r_tip, n_inv)
+        r_embed = r_root - 0.35
+        pts: List[Tuple[float, float]] = [(r_embed * math.cos(c - hab), r_embed * math.sin(c - hab))]
+        if r_root < r_base - 1e-4:
+            pts.append((r_root * math.cos(c - hab), r_root * math.sin(c - hab)))
+        for r, ia in flank:
+            ang = c - (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        for r, ia in reversed(flank):
+            ang = c + (hab - ia)
+            pts.append((r * math.cos(ang), r * math.sin(ang)))
+        if r_root < r_base - 1e-4:
+            pts.append((r_root * math.cos(c + hab), r_root * math.sin(c + hab)))
+        pts.append((r_embed * math.cos(c + hab), r_embed * math.sin(c + hab)))
+        return pts, r_root, r_tip
+
+    r_tip = spec.da_mm / 2.0 + radial_clearance_mm
+    r_root = spec.df_mm / 2.0 + radial_clearance_mm
+    e_t = MT_MM * (math.pi / 2.0 + 2.0 * spec.x_n * math.tan(alpha_n_rad)) + backlash_mm
+    hab = (e_t / 2.0) / r_pitch + involute(alpha_t_rad)
+    flank = _involute_polar_points(r_base, max(r_tip, r_base), r_root, n_inv)
+    r_in_cut = r_tip - 0.60
+    half_ang_tip = hab - flank[0][1]
+    pts = [(r_in_cut * math.cos(c - half_ang_tip), r_in_cut * math.sin(c - half_ang_tip))]
+    for r, ia in flank:
+        ang = c - (hab - ia)
+        pts.append((r * math.cos(ang), r * math.sin(ang)))
+    for r, ia in reversed(flank):
+        ang = c + (hab - ia)
+        pts.append((r * math.cos(ang), r * math.sin(ang)))
+    pts.append((r_in_cut * math.cos(c + half_ang_tip), r_in_cut * math.sin(c + half_ang_tip)))
+    return pts, r_root, r_tip
+
+
+def _draw_poly_cm(sketch, pts_mm: List[Tuple[float, float]]) -> None:
     import adsk.core
 
-    lines = sketch.sketchCurves.sketchLines
-    n = len(pts_mm)
-    p3d = [
-        adsk.core.Point3D.create(_mm_to_cm(x + offset_x_mm), _mm_to_cm(y + offset_y_mm), 0.0)
-        for x, y in pts_mm
-    ]
-    for idx in range(n):
-        lines.addByTwoPoints(p3d[idx], p3d[(idx + 1) % n])
+    sketch.isComputeDeferred = True
+    try:
+        lines = sketch.sketchCurves.sketchLines
+        p0 = adsk.core.Point3D.create(_mm_to_cm(pts_mm[0][0]), _mm_to_cm(pts_mm[0][1]), 0.0)
+        p1 = adsk.core.Point3D.create(_mm_to_cm(pts_mm[1][0]), _mm_to_cm(pts_mm[1][1]), 0.0)
+        first = lines.addByTwoPoints(p0, p1)
+        prev = first
+        for x, y in pts_mm[2:]:
+            prev = lines.addByTwoPoints(
+                prev.endSketchPoint,
+                adsk.core.Point3D.create(_mm_to_cm(x), _mm_to_cm(y), 0.0),
+            )
+        lines.addByTwoPoints(prev.endSketchPoint, first.startSketchPoint)
+    finally:
+        sketch.isComputeDeferred = False
 
 
 def _create_offset_plane(comp, z_mm: float):
@@ -338,96 +400,96 @@ def _create_offset_plane(comp, z_mm: float):
     return planes.add(plane_input)
 
 
-def _find_ring_profile(sketch):
-    """Select the outer annular profile using boundingBox span (safe when ID > OD/sqrt(2))."""
-    best_prof = None
-    best_span = -1.0
-    for idx in range(sketch.profiles.count):
-        prof = sketch.profiles.item(idx)
-        bb = prof.boundingBox
-        span = bb.maxPoint.x - bb.minPoint.x
-        if span > best_span:
-            best_span = span
-            best_prof = prof
-    return best_prof
+def _loft_single_to_temp(comp, tb, pts0_mm, z0_mm: float, pts1_mm, z1_mm: float):
+    import adsk.fusion
+
+    pl0 = _create_offset_plane(comp, z0_mm)
+    pl1 = _create_offset_plane(comp, z1_mm)
+    sk0 = comp.sketches.add(pl0)
+    _draw_poly_cm(sk0, pts0_mm)
+    sk1 = comp.sketches.add(pl1)
+    _draw_poly_cm(sk1, pts1_mm)
+    li = comp.features.loftFeatures.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    li.loftSections.add(sk0.profiles.item(0))
+    li.loftSections.add(sk1.profiles.item(0))
+    li.isSolid = True
+    feat = comp.features.loftFeatures.add(li)
+    temp = tb.copy(feat.bodies.item(0))
+    feat.deleteMe()
+    sk1.deleteMe()
+    sk0.deleteMe()
+    pl1.deleteMe()
+    pl0.deleteMe()
+    return temp
 
 
-def _build_herringbone_gear_body(
+def _hollow_cyl_cm(tb, z0_cm: float, z1_cm: float, r_out_cm: float, r_in_cm: float):
+    import adsk.core
+    import adsk.fusion
+
+    outer = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0.0, 0.0, z0_cm), r_out_cm,
+        adsk.core.Point3D.create(0.0, 0.0, z1_cm), r_out_cm,
+    )
+    inner = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0.0, 0.0, z0_cm - 0.02), r_in_cm,
+        adsk.core.Point3D.create(0.0, 0.0, z1_cm + 0.02), r_in_cm,
+    )
+    tb.booleanOperation(outer, inner, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+    return outer
+
+
+def _build_ext_gear_temp(
     comp,
+    tb,
     spec: GearSpec,
     alpha_t_rad: float,
-    plane_bot,
-    plane_mid,
-    center_x_mm: float = 0.0,
-    center_y_mm: float = 0.0,
-    phase_deg: float = 0.0,
-    radial_clearance_mm: float = 0.0,
-    outer_ring_od_mm: float | None = None,
+    phase_deg: float,
+    bore_mm: float,
+    dx_mm: float = 0.0,
 ):
     import adsk.core
     import adsk.fusion
 
-    sk_bot = comp.sketches.add(plane_bot)
-    sk_mid = comp.sketches.add(plane_mid)
+    pts_lo0, r_root, _ = _single_poly_mm(spec, alpha_t_rad, phase_deg=phase_deg)
+    pts_apex, _, _ = _single_poly_mm(spec, alpha_t_rad, phase_deg=phase_deg + spec.twist_5mm_deg)
+    t_lo = _loft_single_to_temp(comp, tb, pts_lo0, Z_MESH_START_MM, pts_apex, Z_APEX_SPLIT_MM)
+    t_hi = _loft_single_to_temp(comp, tb, pts_apex, Z_APEX_SPLIT_MM, pts_lo0, Z_MESH_END_MM)
+    combined = tb.copy(t_lo)
+    ok_u = tb.booleanOperation(combined, tb.copy(t_hi), adsk.fusion.BooleanTypes.UnionBooleanType)
 
-    pts_bot = generate_gear_profile_loop_mm(
-        spec, alpha_t_rad, phase_deg=phase_deg, radial_clearance_mm=radial_clearance_mm
+    hub = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0.0, 0.0, _mm_to_cm(Z_MESH_START_MM)), _mm_to_cm(r_root),
+        adsk.core.Point3D.create(0.0, 0.0, _mm_to_cm(Z_MESH_END_MM)), _mm_to_cm(r_root),
     )
-    pts_mid = generate_gear_profile_loop_mm(
-        spec, alpha_t_rad, phase_deg=phase_deg + spec.twist_5mm_deg, radial_clearance_mm=radial_clearance_mm
+    bore = tb.createCylinderOrCone(
+        adsk.core.Point3D.create(0.0, 0.0, _mm_to_cm(Z_MESH_START_MM - 0.5)), _mm_to_cm(bore_mm * 0.5),
+        adsk.core.Point3D.create(0.0, 0.0, _mm_to_cm(Z_MESH_END_MM + 0.5)), _mm_to_cm(bore_mm * 0.5),
     )
+    tb.booleanOperation(hub, bore, adsk.fusion.BooleanTypes.DifferenceBooleanType)
 
-    _draw_closed_loop_cm(sk_bot, pts_bot, center_x_mm, center_y_mm)
-    _draw_closed_loop_cm(sk_mid, pts_mid, center_x_mm, center_y_mm)
+    z_axis = adsk.core.Vector3D.create(0.0, 0.0, 1.0)
+    origin = adsk.core.Point3D.create(0.0, 0.0, 0.0)
+    for k in range(spec.teeth):
+        mat = adsk.core.Matrix3D.create()
+        mat.setToRotation(2.0 * math.pi * k / spec.teeth, z_axis, origin)
+        if ok_u:
+            cp = tb.copy(combined)
+            tb.transform(cp, mat)
+            tb.booleanOperation(hub, cp, adsk.fusion.BooleanTypes.UnionBooleanType)
+        else:
+            c1 = tb.copy(t_lo)
+            tb.transform(c1, mat)
+            tb.booleanOperation(hub, c1, adsk.fusion.BooleanTypes.UnionBooleanType)
+            c2 = tb.copy(t_hi)
+            tb.transform(c2, mat)
+            tb.booleanOperation(hub, c2, adsk.fusion.BooleanTypes.UnionBooleanType)
 
-    if outer_ring_od_mm is not None:
-        r_outer_cm = _mm_to_cm(outer_ring_od_mm / 2.0)
-        ctr_cm = adsk.core.Point3D.create(_mm_to_cm(center_x_mm), _mm_to_cm(center_y_mm), 0.0)
-        sk_bot.sketchCurves.sketchCircles.addByCenterRadius(ctr_cm, r_outer_cm)
-        sk_mid.sketchCurves.sketchCircles.addByCenterRadius(ctr_cm, r_outer_cm)
-        prof_bot = _find_ring_profile(sk_bot)
-        prof_mid = _find_ring_profile(sk_mid)
-    else:
-        prof_bot = sk_bot.profiles.item(0)
-        prof_mid = sk_mid.profiles.item(0)
-
-    lofts = comp.features.loftFeatures
-    loft_input = lofts.createInput(adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    loft_input.loftSections.add(prof_bot)
-    loft_input.loftSections.add(prof_mid)
-    loft_input.isSolid = True
-    loft_feat = lofts.add(loft_input)
-    body_lower = loft_feat.bodies.item(0)
-
-    # Mirror across Z = +46.0 mm apex plane and join into a single herringbone body
-    mirrors = comp.features.mirrorFeatures
-    ents = adsk.core.ObjectCollection.create()
-    ents.add(body_lower)
-    mirror_feat = mirrors.add(mirrors.createInput(ents, plane_mid))
-    body_upper = mirror_feat.bodies.item(0)
-
-    combines = comp.features.combineFeatures
-    tools = adsk.core.ObjectCollection.create()
-    tools.add(body_upper)
-    comb_input = combines.createInput(body_lower, tools)
-    comb_input.operation = adsk.fusion.FeatureOperations.JoinFeatureOperation
-    combines.add(comb_input)
-    return body_lower
-
-
-def _cut_center_bore(comp, plane_bot, center_x_mm: float, center_y_mm: float, bore_d_mm: float, depth_mm: float, target_body):
-    import adsk.core
-    import adsk.fusion
-
-    sk = comp.sketches.add(plane_bot)
-    ctr = adsk.core.Point3D.create(_mm_to_cm(center_x_mm), _mm_to_cm(center_y_mm), 0.0)
-    sk.sketchCurves.sketchCircles.addByCenterRadius(ctr, _mm_to_cm(bore_d_mm / 2.0))
-
-    extrudes = comp.features.extrudeFeatures
-    ext_input = extrudes.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
-    ext_input.setDistanceExtent(False, adsk.core.ValueInput.createByReal(_mm_to_cm(depth_mm)))
-    ext_input.participantBodies = [target_body]
-    extrudes.add(ext_input)
+    if abs(dx_mm) > 1e-6:
+        mv = adsk.core.Matrix3D.create()
+        mv.translation = adsk.core.Vector3D.create(_mm_to_cm(dx_mm), 0.0, 0.0)
+        tb.transform(hub, mv)
+    return hub
 
 
 def run(context) -> None:  # noqa: ARG001
@@ -451,61 +513,89 @@ def run(context) -> None:  # noqa: ARG001
         occ = root_comp.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         comp = occ.component
         comp.name = "Noah_1B_Herringbone_7to1"
+        tb = adsk.fusion.TemporaryBRepManager.get()
 
-        plane_mesh_bot = _create_offset_plane(comp, Z_MESH_START_MM)   # Z = +41.0 mm
-        plane_apex = _create_offset_plane(comp, Z_APEX_SPLIT_MM)       # Z = +46.0 mm
-        plane_mesh_top = _create_offset_plane(comp, Z_MESH_END_MM)     # Z = +51.0 mm
-        plane_ring_bot = _create_offset_plane(comp, Z_RING_HOUSING_START_MM)  # Z = +38.0 mm
-
-        # 1. Sun 12T at (0, 0)
-        sun_body = _build_herringbone_gear_body(
-            comp, summary.sun, alpha_t_rad, plane_mesh_bot, plane_apex,
-            center_x_mm=0.0, center_y_mm=0.0, phase_deg=0.0,
+        # 1. Sun 12T at (0, 0), Z = +32.5..+42.5 mm
+        sun_tb = _build_ext_gear_temp(
+            comp, tb, summary.sun, alpha_t_rad,
+            phase_deg=0.0, bore_mm=SUN_BORE_DIAMETER_MM, dx_mm=0.0,
         )
-        _cut_center_bore(comp, plane_mesh_bot, 0.0, 0.0, SUN_BORE_DIAMETER_MM, TOTAL_FACE_WIDTH_MM, sun_body)
-        sun_body.name = "Sun_12T"
 
-        # 2. Planet 30T_1 at X = +a_work (19.125 mm), phase 180/Zp = 6.0 deg to mesh at X+
+        # 2. Planet 30T_1 at X = +a_work (19.1252 mm), phase 180/Zp = 6.0 deg, bore = Ø8.40 mm
         planet_phase_deg = 180.0 / Z_PLANET
-        planet_body = _build_herringbone_gear_body(
-            comp, summary.planet, alpha_t_rad, plane_mesh_bot, plane_apex,
-            center_x_mm=summary.a_work_mm, center_y_mm=0.0, phase_deg=planet_phase_deg,
+        planet_tb = _build_ext_gear_temp(
+            comp, tb, summary.planet, alpha_t_rad,
+            phase_deg=planet_phase_deg, bore_mm=PLANET_BORE_DIAMETER_MM, dx_mm=summary.a_work_mm,
         )
-        _cut_center_bore(
-            comp, plane_mesh_bot, summary.a_work_mm, 0.0,
-            PLANET_BORE_DIAMETER_MM, TOTAL_FACE_WIDTH_MM, planet_body,
-        )
-        planet_body.name = "Planet_30T_1"
 
-        # 3. Ring 72T (Z = +38..+54 housing, active mesh Z = +41..+51) split at Z = +46.0 mm
-        ring_body = _build_herringbone_gear_body(
-            comp, summary.ring, alpha_t_rad, plane_mesh_bot, plane_apex,
-            center_x_mm=0.0, center_y_mm=0.0, phase_deg=0.0,
+        # 3. Split Ring 72T: Lower housing Z = +30.5..+37.5 mm (skirt 30.5..32.5 + mesh 32.5..37.5),
+        #    Upper housing Z = +37.5..+42.5 mm (split at Z = +37.5 mm apex, phase = 2.5 deg)
+        ring_phase_deg = 180.0 / Z_RING
+        tw_r = summary.ring.twist_5mm_deg
+        pts_r_lo0, r_root_r, r_tip_r = _single_poly_mm(
+            summary.ring, alpha_t_rad,
+            phase_deg=ring_phase_deg + tw_r * (-0.10 / HALF_FACE_WIDTH_MM),
             radial_clearance_mm=DEFAULT_RADIAL_CLEARANCE_MM,
-            outer_ring_od_mm=RING_OUTER_DIAMETER_MM,
+        )
+        pts_r_lo1, _, _ = _single_poly_mm(
+            summary.ring, alpha_t_rad,
+            phase_deg=ring_phase_deg + tw_r * (5.10 / HALF_FACE_WIDTH_MM),
+            radial_clearance_mm=DEFAULT_RADIAL_CLEARANCE_MM,
+        )
+        sp_lo = _loft_single_to_temp(comp, tb, pts_r_lo0, Z_MESH_START_MM - 0.10, pts_r_lo1, Z_APEX_SPLIT_MM + 0.10)
+        ring_lo = _hollow_cyl_cm(
+            tb, _mm_to_cm(Z_MESH_START_MM), _mm_to_cm(Z_APEX_SPLIT_MM),
+            _mm_to_cm(RING_OUTER_DIAMETER_MM * 0.5), _mm_to_cm(r_tip_r),
         )
 
-        # Extend lower & upper ring housing flanges (Z = 38..41 and Z = 51..54)
-        for z_plane, ext_dist in ((plane_ring_bot, 3.0), (plane_mesh_top, 3.0)):
-            sk_flange = comp.sketches.add(z_plane)
-            ctr = adsk.core.Point3D.create(0.0, 0.0, 0.0)
-            sk_flange.sketchCurves.sketchCircles.addByCenterRadius(ctr, _mm_to_cm(RING_OUTER_DIAMETER_MM / 2.0))
-            sk_flange.sketchCurves.sketchCircles.addByCenterRadius(
-                ctr, _mm_to_cm(summary.ring.da_mm / 2.0 + DEFAULT_RADIAL_CLEARANCE_MM)
-            )
-            prof_annular = _find_ring_profile(sk_flange)
-            extrudes = comp.features.extrudeFeatures
-            ext_in = extrudes.createInput(prof_annular, adsk.fusion.FeatureOperations.JoinFeatureOperation)
-            ext_in.setDistanceExtent(False, adsk.core.ValueInput.createByReal(_mm_to_cm(ext_dist)))
-            ext_in.participantBodies = [ring_body]
-            extrudes.add(ext_in)
+        pts_r_hi0, _, _ = _single_poly_mm(
+            summary.ring, alpha_t_rad,
+            phase_deg=ring_phase_deg + tw_r * (5.10 / HALF_FACE_WIDTH_MM),
+            radial_clearance_mm=DEFAULT_RADIAL_CLEARANCE_MM,
+        )
+        pts_r_hi1, _, _ = _single_poly_mm(
+            summary.ring, alpha_t_rad,
+            phase_deg=ring_phase_deg + tw_r * (-0.10 / HALF_FACE_WIDTH_MM),
+            radial_clearance_mm=DEFAULT_RADIAL_CLEARANCE_MM,
+        )
+        sp_hi = _loft_single_to_temp(comp, tb, pts_r_hi0, Z_APEX_SPLIT_MM - 0.10, pts_r_hi1, Z_MESH_END_MM + 0.10)
+        ring_hi = _hollow_cyl_cm(
+            tb, _mm_to_cm(Z_APEX_SPLIT_MM), _mm_to_cm(Z_MESH_END_MM),
+            _mm_to_cm(RING_OUTER_DIAMETER_MM * 0.5), _mm_to_cm(r_tip_r),
+        )
 
-        splits = comp.features.splitBodyFeatures
-        split_in = splits.createInput(ring_body, plane_apex, True)
-        split_feat = splits.add(split_in)
-        if split_feat.bodies.count >= 2:
-            split_feat.bodies.item(0).name = "Ring_72T_Lower"
-            split_feat.bodies.item(1).name = "Ring_72T_Upper"
+        z_axis = adsk.core.Vector3D.create(0.0, 0.0, 1.0)
+        origin = adsk.core.Point3D.create(0.0, 0.0, 0.0)
+        for k in range(Z_RING):
+            mat = adsk.core.Matrix3D.create()
+            mat.setToRotation(2.0 * math.pi * k / Z_RING, z_axis, origin)
+            c_lo = tb.copy(sp_lo)
+            tb.transform(c_lo, mat)
+            tb.booleanOperation(ring_lo, c_lo, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+            c_hi = tb.copy(sp_hi)
+            tb.transform(c_hi, mat)
+            tb.booleanOperation(ring_hi, c_hi, adsk.fusion.BooleanTypes.DifferenceBooleanType)
+
+        # Lower ring skirt Z = +30.5..+32.5 mm (overlapping 0.05 mm inside solid root wall)
+        skirt_lo = _hollow_cyl_cm(
+            tb, _mm_to_cm(Z_RING_HOUSING_START_MM), _mm_to_cm(Z_MESH_START_MM + 0.05),
+            _mm_to_cm(RING_OUTER_DIAMETER_MM * 0.5), _mm_to_cm(r_root_r),
+        )
+        tb.booleanOperation(ring_lo, skirt_lo, adsk.fusion.BooleanTypes.UnionBooleanType)
+
+        bf = comp.features.baseFeatures.add()
+        bf.startEdit()
+        try:
+            for name, tb_body in (
+                ("Sun_12T", sun_tb),
+                ("Planet_30T_1", planet_tb),
+                ("Ring_72T_Lower", ring_lo),
+                ("Ring_72T_Upper", ring_hi),
+            ):
+                b = comp.bRepBodies.add(tb_body, bf)
+                b.name = name
+        finally:
+            bf.finishEdit()
 
         ui.messageBox(
             "Noah Phase 1B 7.0:1 헤링본 기어 세트 생성 완료!\n"

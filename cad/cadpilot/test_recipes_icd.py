@@ -754,3 +754,104 @@ def test_no_residual_v23_numbers_in_tier1_docs() -> None:
     for stale in ("~303 g", "curb_weight_max 5.65", "5.56 kg"):
         assert stale not in guide_0b, f"Stale v2.3 token '{stale}' found in GUIDE_0B_ICD_CONTRACTS.md"
 
+
+def test_1b2_herringbone_gear_script_fast_and_meshing_verified() -> None:
+    r1b2 = json.loads(
+        (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b2-herringbone-gears.json").read_text(encoding="utf-8")
+    )
+    step0_code = r1b2["steps"][0]["showMeScript"]
+    assert "sketchFittedSplines" not in step0_code
+    assert "half_t = (math.pi / z_teeth) - half_t" not in step0_code
+    assert "tw_r = math.degrees(" not in step0_code
+    assert "+3.572" not in step0_code
+    assert "TemporaryBRepManager" in step0_code
+    assert "baseFeatures" in step0_code
+    assert "isComputeDeferred" in step0_code
+
+    from cad.phase1b_actuator.scripts import generate_noah_herringbone_gears as ghg
+
+    summary = ghg.compute_planetary_summary()
+    ghg.verify_summary(summary)
+    alpha_t_rad = math.radians(summary.alpha_t_deg)
+
+    def _has_self_int(pts: list[tuple[float, float]]) -> bool:
+        def ccw(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> bool:
+            return (c[1] - a[1]) * (b[0] - a[0]) > (b[1] - a[1]) * (c[0] - a[0])
+
+        def seg(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float], d: tuple[float, float]) -> bool:
+            return ccw(a, c, d) != ccw(b, c, d) and ccw(a, b, c) != ccw(a, b, d)
+
+        n = len(pts)
+        for i in range(n):
+            for j in range(i + 2, n):
+                if i == 0 and j == n - 1:
+                    continue
+                if seg(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n]):
+                    return True
+        return False
+
+    for spec, ph, clr in ((summary.sun, 0.0, 0.0), (summary.planet, 6.0, 0.0), (summary.ring, 2.5, ghg.DEFAULT_RADIAL_CLEARANCE_MM)):
+        pts, _r_root, _r_tip = ghg._single_poly_mm(spec, alpha_t_rad, phase_deg=ph, radial_clearance_mm=clr)
+        assert not _has_self_int(pts), f"{spec.name} single polygon self-intersects"
+
+    def _pip(px: float, py: float, poly: list[tuple[float, float]]) -> bool:
+        inside = False
+        n = len(poly)
+        for i in range(n):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % n]
+            if ((y1 > py) != (y2 > py)) and (px < (x2 - x1) * (py - y1) / (y2 - y1 + 1e-18) + x1):
+                inside = not inside
+        return inside
+
+    def _polys_overlap(p1: list[tuple[float, float]], p2: list[tuple[float, float]]) -> bool:
+        def ccw(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float]) -> bool:
+            return (c[1] - a[1]) * (b[0] - a[0]) > (b[1] - a[1]) * (c[0] - a[0])
+
+        def seg(a: tuple[float, float], b: tuple[float, float], c: tuple[float, float], d: tuple[float, float]) -> bool:
+            return ccw(a, c, d) != ccw(b, c, d) and ccw(a, b, c) != ccw(a, b, d)
+
+        for i in range(len(p1)):
+            for j in range(len(p2)):
+                if seg(p1[i], p1[(i + 1) % len(p1)], p2[j], p2[(j + 1) % len(p2)]):
+                    return True
+        return any(_pip(x, y, p2) for x, y in p1) or any(_pip(x, y, p1) for x, y in p2)
+
+    def _rot_poly(poly: list[tuple[float, float]], deg: float) -> list[tuple[float, float]]:
+        rad = math.radians(deg)
+        c, s = math.cos(rad), math.sin(rad)
+        return [(x * c - y * s, x * s + y * c) for x, y in poly]
+
+    r_tip_ring = summary.ring.da_mm * 0.5 + ghg.DEFAULT_RADIAL_CLEARANCE_MM
+    for p_ang in (0.0, 120.0, 240.0):
+        for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
+            s_tw = summary.sun.twist_5mm_deg * frac
+            p_tw = summary.planet.twist_5mm_deg * frac
+            r_tw = summary.ring.twist_5mm_deg * frac
+            s_all = [ghg._single_poly_mm(summary.sun, alpha_t_rad, phase_deg=k * 30.0 + s_tw)[0] for k in range(12)]
+            p_all = [
+                _rot_poly(
+                    [
+                        (x + summary.a_work_mm, y)
+                        for x, y in ghg._single_poly_mm(summary.planet, alpha_t_rad, phase_deg=6.0 + k * 12.0 + p_tw)[0]
+                    ],
+                    p_ang,
+                )
+                for k in range(30)
+            ]
+            r_all = [
+                ghg._single_poly_mm(
+                    summary.ring,
+                    alpha_t_rad,
+                    phase_deg=2.5 + k * 5.0 + r_tw,
+                    radial_clearance_mm=ghg.DEFAULT_RADIAL_CLEARANCE_MM,
+                )[0]
+                for k in range(72)
+            ]
+            for pt in p_all:
+                if any(math.hypot(x, y) < summary.sun.da_mm * 0.5 + 0.5 for x, y in pt):
+                    assert not any(_polys_overlap(st, pt) for st in s_all), f"Sun-Planet collision at {p_ang}° frac={frac}"
+                for x, y in pt:
+                    if math.hypot(x, y) > r_tip_ring:
+                        assert any(_pip(x, y, rs) for rs in r_all), f"Planet-Ring collision at {p_ang}° frac={frac}"
+
