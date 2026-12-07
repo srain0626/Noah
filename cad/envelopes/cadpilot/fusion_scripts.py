@@ -67,21 +67,43 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     body = _find_body(root, 'Actuator_QDD_Env')
-    for sx in (-1.0, 1.0):
-        pl = _plane_at_x(root, sx * 4.25)
-        sk = root.sketches.add(pl)
-        sk.sketchCurves.sketchLines.addTwoPointRectangle(
-            _pt(sk, sx * 4.25, -0.7, 0.20),
-            _pt(sk, sx * 4.25, 0.7, 1.15),
-        )
-        _extrude_dir(root, sk, sk.profiles.item(0), 0.45, (-sx, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, body)
-    pl_usb = _plane_at_x(root, -4.25)
-    sk_u = root.sketches.add(pl_usb)
-    sk_u.sketchCurves.sketchLines.addTwoPointRectangle(
-        _pt(sk_u, -4.25, -0.1308, 0.30),
-        _pt(sk_u, -4.25, 1.0692, 1.00),
-    )
-    _extrude_dir(root, sk_u, sk_u.profiles.item(0), 0.50, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, body)
+    sk = root.sketches.add(_offset_plane(root, 1.15))
+    for ang_deg in (30.0, 210.0):
+        c, s = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))
+        nx, ny = -s, c
+        pts = [
+            (3.75 * c - 0.75 * nx, 3.75 * s - 0.75 * ny),
+            (4.35 * c - 0.75 * nx, 4.35 * s - 0.75 * ny),
+            (4.35 * c + 0.75 * nx, 4.35 * s + 0.75 * ny),
+            (3.75 * c + 0.75 * nx, 3.75 * s + 0.75 * ny),
+        ]
+        for i in range(4):
+            p0, p1 = pts[i], pts[(i + 1) % 4]
+            sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))
+    coll = adsk.core.ObjectCollection.create()
+    for p in sk.profiles:
+        coll.add(p)
+    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)
+    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.15))
+    ei.participantBodies = [body]
+    root.features.extrudeFeatures.add(ei)
+    sk_u = root.sketches.add(_offset_plane(root, 1.00))
+    cu, su = math.cos(math.radians(120.0)), math.sin(math.radians(120.0))
+    nxu, nyu = -su, cu
+    ux, uy = -0.35, 3.60
+    upts = [
+        (ux - 0.60 * nxu, uy - 0.60 * nyu),
+        (ux + 1.00 * cu - 0.60 * nxu, uy + 1.00 * su - 0.60 * nyu),
+        (ux + 1.00 * cu + 0.60 * nxu, uy + 1.00 * su + 0.60 * nyu),
+        (ux + 0.60 * nxu, uy + 0.60 * nyu),
+    ]
+    for i in range(4):
+        p0, p1 = upts[i], upts[(i + 1) % 4]
+        sk_u.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))
+    eu = root.features.extrudeFeatures.createInput(sk_u.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
+    eu.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))
+    eu.participantBodies = [body]
+    root.features.extrudeFeatures.add(eu)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,

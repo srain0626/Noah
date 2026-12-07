@@ -10,7 +10,7 @@
 
 ## 0단계: 파일 열기
 
-1. 👉 **[icd_electrical_can.md](../../../contracts/icd_electrical_can.md)** `§2~4` — `XT30APB(2+2)` 패드 순서(`1=CAN_H, 2=CAN_L, 3=GND, 4=VM`), `PESD1CAN`, 종단저항 규칙
+1. 👉 **[icd_electrical_can.md](../../../contracts/icd_electrical_can.md)** `§2~4` — `PDB XT30APB(2+2)` 패드 순서(`1=CAN_H, 2=CAN_L, 3=GND, 4=VM`) ↔ `Board1 v1.1 XT30PW(2+2)-M` (`1=VM, 2=GND, 3=CAN_H, 4=CAN_L`) 정합, `PESD1CAN`, 종단저항 규칙
 2. 👉 **[HARDWARE_3_SAFETY_PDB.md](../../../docs/HARDWARE_3_SAFETY_PDB.md)** `§4` — 벤치 검증 절차
 3. 대상: `pdb_estop_3` 출력 시트 + 전체 통합 시트
 
@@ -21,7 +21,7 @@
 | 항목 | 확정 값 | 근거 |
 | :--- | :--- | :--- |
 | 브랜치 구성 | `FL/FR/RL/RR` (`45 A` 메인 퓨즈 후단) + `AUX` **`15 A` 별도 퓨즈** | 다리 피크와 AUX 부하 분리 보호 |
-| 커넥터 | 다리 `XT30APB(2+2)-M` / 상판 `AUX_XT30` (`XT30APB(2+2)-F`) — 패드 순서 불변 | 보드 `CN1/CN2` 정합 ([AGENTS.md](../../../AGENTS.md) §4.2) |
+| 커넥터 | PDB 다리 `XT30APB(2+2)-M` / 상판 `AUX_XT30` (`XT30APB(2+2)-F`) | 동일 키잉 `XT30(2+2)-F` 하니스로 `Board1 v1.1` `XT30PW`와 결합 ([AGENTS.md](../../../AGENTS.md) §4.2) |
 | 분산 커패시턴스 | 보드별 `XT30` 근접 `100~220 µF / 35~50 V` Low-ESR | 회생 에너지 국소 흡수 |
 | `can4` ESD | `AUX_XT30` 인접 **`PESD1CAN`** 양방향 TVS | Cold-Swap 정전기 보호 |
 | `can4` 종단 | `120 Ω` 스위치(`R17`) — bus 양 끝만 ON | 오픈 스터브 반사 방지 |

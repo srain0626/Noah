@@ -1,6 +1,6 @@
-# 레고 설명서 1C-7: 실물 `Board1 v1.0` 5단계 안전 브링업 · 부하 열시험
+# 레고 설명서 1C-7: 실물 `Board1 v1.1` 5단계 안전 브링업 · 부하 열시험
 
-목표: `Board1 v1.0` 실물 보드를 수령한 뒤, 전류 제한 PSU(`0.5 A → 3 A`)를 단계별로 올리며 **Stage 1 → 5 → 프로덕션(`noah_esp32s3`)** 순서로 안전하게 브링업하고 정량 DoD를 측정합니다.
+목표: `Board1 v1.1` 실물 보드를 수령한 뒤, 전류 제한 PSU(`0.5 A → 3 A`)를 단계별로 올리며 **Stage 1 → 5 → 프로덕션(`noah_esp32s3`)** 순서로 안전하게 브링업하고 정량 DoD를 측정합니다.
 
 > 상위 레퍼런스: [../../../docs/FIRMWARE_1C_ACTUATOR.md](../../../docs/FIRMWARE_1C_ACTUATOR.md) · 전장/CAN 계약: [../../../contracts/icd_electrical_can.md](../../../contracts/icd_electrical_can.md) · 트랙 목차: [README.md](README.md)
 > **주의**: 이 가이드는 **실물 하드웨어가 필요한 유일한 1C 단계**입니다. software-only 검증은 [GUIDE_1C6_HOST_BENCH.md](GUIDE_1C6_HOST_BENCH.md)에서 완료해야 합니다.
@@ -9,11 +9,11 @@
 
 ## 0단계: 준비물 · 불변식 확인
 
-1. 👉 **하드웨어**: `Board1 v1.0` assembled PCB, `5010 360KV` 모터 + `7.0:1` QDD 조립체, `MT6701` 자석(에어갭 `0.8 ± 0.3 mm`), 전류 제한 PSU(`24 V`), `CANable 2.0` 등 호스트 CAN, 적외선 열카메라/열전대
+1. 👉 **하드웨어**: `Board1 v1.1` assembled PCB, `5010 360KV` 모터 + `7.0:1` QDD 조립체, `MT6701` 자석(에어갭 `0.8 ± 0.3 mm`), 전류 제한 PSU(`24 V`), `CANable 2.0` 등 호스트 CAN, 적외선 열카메라/열전대
 2. 👉 **펌웨어**: `1C-1 ~ 1C-5` 코어 빈칸 완성 + `grade.ps1 all` PASS 상태 ([README.md](README.md))
 3. **건드리지 않을 영역 (불변식)**:
    * 핀맵: `ENC_CS=21`, `STAT_LED=14`, `ADC1 = SOA/SOB/SOC = 1/2/4`, `CAN 17/18` ([board_pins.h](../include/board_pins.h))
-   * `XT30APB(2+2)` 패드: `1=CAN_H, 2=CAN_L, 3=GND, 4=VM` — 역결선 시 트랜시버 소손
+   * `XT30PW(2+2)-M.G.B` (`Board1 v1.1`) 패드: **`1=VM (+), 2=GND (-), 3=CAN_H, 4=CAN_L`** (`v1.0`/PDB `XT30APB`와 패드 번호 역순 주의) — 역결선 시 트랜시버 소손
    * PSU는 반드시 **전류 제한(CC) 모드** — 브링업 내내 제한값을 단계별로만 상향
 
 ---

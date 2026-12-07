@@ -1,6 +1,6 @@
-# Stage 1A 하드웨어 설계 및 검증 레퍼런스 (`Noah QDD FOC v1.0`)
+# Stage 1A 하드웨어 설계 및 검증 레퍼런스 (`Noah QDD FOC v1.1`)
 
-이 문서는 **Noah 4족보행 로봇** 1단계 액추에이터용 Ø54 mm 4층 FOC BLDC 드라이버 PCB(`Board1 v1.0`)의 최종 확정 사양, 실물 보드 기준 핀맵(펌웨어 개발 기준), 4층 스택업·배치·라우팅 구조, 발주 전 전기 감사 및 트러블슈팅 이력, 그리고 JLCPCB 제조 산출물을 정리한 기술 레퍼런스입니다.
+이 문서는 **Noah 4족보행 로봇** 1단계 액추에이터용 Ø66.0 mm 4층 FOC BLDC 드라이버 PCB(`Board1 v1.1`)의 최종 확정 사양, 실물 보드 기준 핀맵(펌웨어 개발 기준), 4층 스택업·배치·라우팅 구조, 발주 전 전기 감사 및 `v1.0 → v1.1` 업그레이드 이력, 그리고 JLCPCB 제조 산출물을 정리한 기술 레퍼런스입니다.
 
 ---
 
@@ -9,13 +9,13 @@
 | 항목 | 확정 사양 |
 | :--- | :--- |
 | **EasyEDA Pro 프로젝트** | `Noah` (`projectId`: `4ce6ab23e2a14a8593717abf3dcc4836`) |
-| **회로도 / PCB** | 회로도 `P1` (`859ac3884fec4729`) / 4층 PCB `Board1` (`566d7f54664f08bb`) |
-| **보드 외형 / 두께** | 원형 **Ø54.0 mm** ($R = 27.0\text{ mm}$, `1063.0 mil`), **4층 `1.6 mm`** (`JLC04161H-7628`) |
+| **회로도 / PCB** | 회로도 `P1` (`859ac3884fec4729`) / 4층 PCB `Board1 v1.1` (`566d7f54664f08bb`) |
+| **보드 외형 / 두께** | 원형 **Ø66.0 mm** ($R = 33.0\text{ mm}$, `1299.2126 mil`), **4층 `1.6 mm`** (`JLC04161H-7628`) |
 | **구리 두께** | 외층(`Top / Bottom`) `1 oz`, 내층(`Inner1 / Inner2`) `0.5 oz` |
 | **구동 대상 / 전원** | `5010 360KV` 아웃러너 BLDC, **6S LiPo / 24V DC** (최대 입력 `30V`, TVS 클램프 `33V`) |
-| **부품 구성** | 총 **63개** (`27종`: JLCPCB `Basic 40개` + `Extended 23개`, LCSC 코드 누락 **0건**) |
-| **실장 분포** | **Top(앞면) 61개** (`SMD 59` + `THT XT30 2`), **Bottom(뒷면) 2개** (`U4 MT6701` + `C24 100nF`) |
-| **비아 규격** | 총 `278`개 (`Board` 배선·전원 비아 `266`개 전부 `≥ 0.305 / 0.452 mm`, `U3` 내장 써멀 비아 `12`개 `0.25 / 0.40 mm`) |
+| **부품 구성** | 총 **64개** (`28종`, LCSC 코드 누락 **0건** — `D4 PESD1CAN,215` + 직각 `XT30PW(2+2)-M.G.B` 적용) |
+| **실장 분포** | **Top(앞면) 62개** (`SMD 60` + `직각 THT XT30PW 2`), **Bottom(뒷면) 2개** (`U4 MT6701` + `C24 100nF`) |
+| **비아 규격** | 독립 배선·전원 비아 **`205`개** 전부 `≥ 0.305 / 0.457 mm` (`12 / 18 mil`), `U3` 내장 써멀 비아 `12`개 `0.25 / 0.40 mm` |
 | **라이브 DRC 상태** | **에러 `0`건** (`pcb_Drc.check` `0`, `checkDetailed totalCount = 0`) |
 
 ---
@@ -23,7 +23,7 @@
 ## 2. 아키텍처 선정 및 전원·아날로그 설계
 
 ### 2.1 Option B 채택 근거
-초기 검토한 **Option A**(`FD6288T` + `INA240 ×3` + 별도 `12V/5V` 벅)는 부품 수와 점유 면적이 커서 `Ø54 mm` 원형 기판 안에 `ESP32-S3-WROOM-1` 및 `XT30(2+2)` 2개를 함께 넣기 어려웠습니다. 이에 따라 게이트 드라이버, 3채널 전류 센싱 앰프(CSA), 내장 5V 벅 컨버터를 단일 `7×7 mm VQFN-48` 패키지에 통합한 **Option B (`DRV8323RSRGZR`)** 를 최종 채택했습니다.
+초기 검토한 **Option A**(`FD6288T` + `INA240 ×3` + 별도 `12V/5V` 벅)는 부품 수와 점유 면적이 커서 초기 `Ø54 mm` 원형 기판 안에 `ESP32-S3-WROOM-1` 및 `XT30(2+2)` 2개를 함께 넣기 어려웠습니다. 이에 따라 게이트 드라이버, 3채널 전류 센싱 앰프(CSA), 내장 5V 벅 컨버터를 단일 `7×7 mm VQFN-48` 패키지에 통합한 **Option B (`DRV8323RSRGZR`)** 를 최종 채택했습니다 (`Board1 v1.1`에서도 동일 코어 아키텍처 유지).
 
 ### 2.2 전원 트리 및 레귤레이션
 
@@ -103,18 +103,21 @@ flowchart LR
 
 * 스트래핑 핀(`GPIO0, 3, 45, 46`) 및 Octal PSRAM/플래시 예약 핀(`GPIO26~37`)과의 충돌은 **0건**입니다.
 
-### 3.2 `CN1, CN2 (XT30APB(2+2)-M, C53065086)` 및 주변 IC 핀맵
-* **`CN1 (-24.765, 0 mm, Top)` / `CN2 (+24.765, 0 mm, Top)`** (`rot = 90°`, 양쪽 동일):
-  * `Pad 1` (`Ø0.70 mm` 소신호 홀): **`CAN_H`**
-  * `Pad 2` (`Ø0.70 mm` 소신호 홀): **`CAN_L`**
-  * `Pad 3` (`Ø1.80 mm` 대전류 홀, 중앙 `-`): **`GND`** (`Inner1 GND` 직결)
-  * `Pad 4` (`Ø1.80 mm` 대전류 홀, 외곽 평면 `+`): **`VM`** (`Inner2 VM` 직결)
+### 3.2 `CN1, CN2 (XT30PW(2+2)-M.G.B, C19268030)`, `D4 (PESD1CAN,215, C15771)` 및 주변 IC 핀맵
+* **`CN1 (-25.000, 0.000 mm, Top, rot=270°)` / `CN2 (+25.000, 0.000 mm, Top, rot=90°)`**:
+  * **`Pad 1`** (`Ø1.90 mm` 대전류 홀, `+`): **`VM`** (`Inner2 VM` 직결)
+  * **`Pad 2`** (`Ø1.90 mm` 대전류 홀, `-`): **`GND`** (`Inner1 GND` 직결)
+  * **`Pad 3`** (`Ø0.914 mm` 소신호 홀): **`CAN_H`**
+  * **`Pad 4`** (`Ø0.914 mm` 소신호 홀): **`CAN_L`**
+  * *(참고: `v1.0` `XT30APB(2+2)-M`과 PCB 패드 번호 순서만 반대이며, 물리적으로 동일한 키잉 규격의 `XT30(2+2)-F` 플러그와 결합합니다.)*
+* **`D4 (PESD1CAN,215, C15771)`** (`Top (-19.500, -8.500) mm`, `rot = 90°`):
+  * `Pin 1=CAN_H`, `Pin 2=CAN_L`, `Pin 3=GND` (양방향 CAN ESD 보호).
 * **`U4 (MT6701CT-ACD-R, C3202694)`** (`Bottom (0, 0) mm`, `rot = 180°`):
   * `1(VDD)=+3V3`, `2(MODE)=+3V3` (SSI/SPI 3-wire 모드), `3(OUT)=NC`, `4(GND)=GND`, `5(PUSH)=NC`, `6(DO)=ENC_MISO`, `7(CLK)=ENC_CLK`, `8(CSN)=ENC_CS`.
 * **`U5 (SN65HVD230DR, C12084)`**:
   * `1(D)=CAN_TX`, `2(GND)=GND`, `3(VCC)=+3V3`, `4(R)=CAN_RX`, `5(VREF)=NC`, `6(CANL)=CAN_L`, `7(CANH)=CAN_H`, `8(RS)=GND` (고속 `1 Mbps` 모드).
   * CAN 종단: `R16 (120 Ω)` + `R17 (0 Ω)` 직렬 연결(데이지체인 중간 노드는 `R17`만 제거).
-* **`U2 (DRV8323RSRGZR, C545497)`** (`Top (0, 1.20) mm`):
+* **`U2 (DRV8323RSRGZR, C545497)`** (`Top (0.000, +0.300) mm`):
   * `1(FB)=BUCK_FB`, `3/4(CPL/CPH)=C11(47nF)`, `5(VCP)=C12(1µF to VM)`, `6/7/47=VM`, `8~22=3상 게이트/스위치/션트`, `23~25=SOC/SOB/SOA`, `26(VREF)=+3V3`, `28~33=SPI/nFAULT/ENABLE`, `34(CAL)=GND`, `36(DVDD)=C13(1µF)`, `37~42=6-PWM`, `44(CB)/45(SW)=C5(100nF)`, `48(nSHDN)=NC` (내부 풀업 활성화), `49(EPAD)=GND`.
 
 ---
@@ -123,18 +126,19 @@ flowchart LR
 
 ### 4.1 4층 스택업 및 킵아웃(Keepout)
 * **Layer 1 (`Top`)**: 주요 IC, MOSFET, 션트, 6-PWM/게이트/켈빈 센싱/신호 배선.
-* **Layer 15 (`Inner1`)**: `POUR_GND_IN1` 솔리드 `GND` 플레인 (`[-1200..1200, -1200..972] mil`).
-* **Layer 16 (`Inner2`)**: `POUR_VM_IN2` 솔리드 `24V VM` 플레인 (`[-1200..1200, -1200..972] mil`).
-* **Layer 2 (`Bottom`)**: `U4 (MT6701)` + `C24`, 모터 3상 `2.50 mm` 대전류 출력 버스, CAN 데이지체인 트렁크(`CAN_H/L`).
-* **안테나 킵아웃 (`U3` 12시 방향)**: `|x| <= 9.27 mm, y >= 24.51 mm` (`[-365..365, y >= 965] mil`) 구간은 `ANTENNA_KEEPOUT_U3` 다층 금지 영역으로 설정해 모든 구리·비아·플레인을 배제했습니다.
+* **Layer 15 (`Inner1`)**: `POUR_GND_IN1` 솔리드 `GND` 플레인 (`Y_max = 955 mil [+24.26 mm]`).
+* **Layer 16 (`Inner2`)**: `POUR_VM_IN2` 솔리드 `24V VM` 플레인 (`Y_max = 540 mil [+13.72 mm]` — 모든 `VM` 패드를 포괄하면서 `U3` EPAD 내장 GND 써멀 비아 `Y >= 584 mil`와 완전 격리).
+* **Layer 2 (`Bottom`)**: `U4 (MT6701)` + `C24`, 모터 3상 출력 버스, CAN 데이지체인 트렁크(`CAN_H/L`).
+* **안테나 킵아웃 (`U3` 12시 방향)**: `|x| <= 9.27 mm, y >= 24.13 mm` (`[-365..365, y >= 950] mil`) 구간은 `ANTENNA_KEEPOUT_U3` 다층 금지 영역으로 설정해 모든 구리·비아·플레인을 배제했습니다.
 * **홀센서 킵아웃 (`U4` 정중앙 `(0, 0)`)**: `|x| < 2.41 mm, |y| < 3.68 mm` (`[-95..95, -145..145] mil`) 구간에 비아 0개를 유지하여 자속 왜곡을 방지했습니다. (내층 `0.5 oz` `17.5 µm` 구리 플레인은 `< 1 kHz` 회전 자속을 감쇠시키지 않음)
 
 ### 4.2 기구 홀 및 3상 모터 패드 좌표
-* **M3 마운팅 홀 4개** (`Multi-Layer`, 구멍 `Ø3.2 mm`, 패드 `Ø6.0 mm`): `(±16.263, ±16.263) mm` (`R = 23.0 mm`, `45°/135°/225°/315°`).
-* **모터 3상 납땜 패드 3개** (`Multi-Layer`, 구멍 `Ø2.0 mm`, 패드 `Ø3.8 mm`):
-  * `SHA`: `(-11.750, -20.352) mm` (`240°`)
-  * `SHB`: `(0.000, -23.500) mm` (`270°`)
-  * `SHC`: `(+11.750, -20.352) mm` (`300°`)
+* **M3 마운팅 홀 4개** (`Multi-Layer`, 구멍 `Ø3.2 mm`, 패드 `Ø6.0 mm`): **`(±23.000, ±14.000) mm`** (`R = 26.926 mm`, `46.0 × 28.0 mm`).
+* **모터 3상 납땜 패드 3개** (`Multi-Layer`, 구멍 `Ø2.0 mm`, 패드 `Ø3.8 mm`, `R = 29.0 mm`):
+  * `SHA`: `(-14.501, -25.110) mm` (`240°`)
+  * `SHB`: `(0.000, -28.999) mm` (`270°`)
+  * `SHC`: `(+14.501, -25.110) mm` (`300°`)
+* **주요 IC/커넥터 좌표**: `U3 (0.00, +15.00)`, `U2 (0.00, +0.30)`, `USBC1 (-15.00, +21.50, rot=180°)`, `CN1 (-25.00, 0.00, rot=270°)`, `CN2 (+25.00, 0.00, rot=90°)`, `D4 (-19.50, -8.50, rot=90°)`.
 
 ---
 
@@ -149,19 +153,18 @@ flowchart LR
    * **`CN1` 실장면 통일**: 뒷면(`Bottom`)으로 뒤집혀 있던 `CN1`을 `Top Layer`로 통일해 5010 모터 하우징 간섭을 제거했습니다.
    * **`Q3` (B상 하이사이드 MOSFET) `VM` 드레인 병목 해소**: `0.254 mm` 선 3가닥뿐이던 `Q3` 드레인에 `VM` via-in-pad `6`개를 추가(총 `9`개)하고 우측 연결 목을 `36~40 mil` (`0.91~1.02 mm`)로 확장했습니다.
    * **3상 출력(`SHA/SHB/SHC`) 및 션트 `GND`(`R7~R9`) 보강**: 상당 전환 비아를 `SHA 10개`, `SHB 9개`, `SHC 7개`로 늘리고, `R7~R9` `GND` 패드에 `36 mil` 스포크 + 비아를 각 `6개`로 보강했습니다.
-4. **신호 무결성 실측치**
-   * `USB_D+ = 18.71 mm`, `USB_D- = 18.70 mm` (**편차 `0.01 mm`**)
-   * `CAN_TX = 33.73 mm`, `CAN_RX = 33.58 mm` (**편차 `0.15 mm`**, 왕복 지연 `~0.44 ns`)
-   * `CAN_H = 98.67 mm`, `CAN_L = 114.35 mm` (`1 Mbps` CAN 기준 스큐 `~80 ps`)
+4. **신호 무결성 및 `Board1 v1.1` 업그레이드 요약**
+   * `v1.0` (`Ø54.0 mm`) → `v1.1` (`Ø66.0 mm`, 면적 `+49.4%`): 직각(ㄱ자) `XT30PW(2+2)-M.G.B` (`C19268030`) 적용으로 `Act-B 50.0 mm` 축방향 여유를 확보하고, CAN ESD `D4 PESD1CAN,215` (`C15771`)를 추가했으며, Numba-JIT PathFinder로 57넷 전수 `DRC 0건` 재라우팅을 완료했습니다.
+   * `USB_D+ = 17.13 mm`, `USB_D- = 14.81 mm` (편차 `2.32 mm`), `CAN_H = 90.16 mm`, `CAN_L = 90.94 mm` (편차 `0.78 mm`), `CAN_TX = 23.12 mm`, `CAN_RX = 16.43 mm`.
 
 ---
 
 ## 6. 산출물 인덱스
 
-* **JLCPCB 제조/조립 패키지** ([ORDER_GUIDE_JLCPCB.md](../hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md)):
-  * [Gerber_Noah_QDD_FOC_v1.0.zip](../hardware/jlcpcb/Gerber_Noah_QDD_FOC_v1.0.zip)
-  * [BOM_Noah_QDD_FOC_v1.0.csv](../hardware/jlcpcb/BOM_Noah_QDD_FOC_v1.0.csv)
-  * [CPL_Noah_QDD_FOC_v1.0.csv](../hardware/jlcpcb/CPL_Noah_QDD_FOC_v1.0.csv) / [CPL_TopOnly_SMT_v1.0.csv](../hardware/jlcpcb/CPL_TopOnly_SMT_v1.0.csv)
-  * [Noah_QDD_FOC_v1.0.obj](../hardware/jlcpcb/Noah_QDD_FOC_v1.0.obj)
+* **JLCPCB 제조/조립 패키지 (`v1.1`)** ([ORDER_GUIDE_JLCPCB.md](../hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md)):
+  * [Gerber_Noah_QDD_FOC_v1.1.zip](../hardware/jlcpcb/Gerber_Noah_QDD_FOC_v1.1.zip)
+  * [BOM_Noah_QDD_FOC_v1.1.csv](../hardware/jlcpcb/BOM_Noah_QDD_FOC_v1.1.csv)
+  * [CPL_Noah_QDD_FOC_v1.1.csv](../hardware/jlcpcb/CPL_Noah_QDD_FOC_v1.1.csv) / [CPL_TopOnly_SMT_v1.1.csv](../hardware/jlcpcb/CPL_TopOnly_SMT_v1.1.csv)
+  * `Noah_QDD_FOC_v1.1.obj` (로컬 3D OBJ, `.gitignore` 대상) · 기존 `v1.0` 보관본: [archive/v1.0/](../hardware/jlcpcb/archive/v1.0/README.md)
 * **EasyEDA Pro AI 자동화 · Direct Bridge** ([EASYEDA_AI_AUTOMATION.md](EASYEDA_AI_AUTOMATION.md)):
   * [hardware/easyeda/direct-bridge/README_DIRECT_BRIDGE.md](../hardware/easyeda/direct-bridge/README_DIRECT_BRIDGE.md) — 커스텀 `.eext` 확장(`noah-direct-control.eext`), 로컬 데몬 & CLI

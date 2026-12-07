@@ -111,4 +111,4 @@ gh pr create --repo srain0626/Noah --base main   # gh 미설치 시 푸시 후 �
 > | 팀 제작 레포가 가이드 기준선보다 뒤처짐 | `upstream/main` merge 누락 | `git fetch upstream && git merge upstream/main` |
 > | `main` 푸시 거부 (권한 없음) | Fork에서 직접 push 시도 | PR 브랜치(`docs/...`, `feat/...`)로 푸시 후 웹에서 PR 생성 |
 
-* **안전 규격 remind**: 어떤 브랜치에서도 `Board1 v1.0` 핀맵(`ENC_CS=21`, `STAT_LED=14`), `VREF_DIV=1`(`0x0243`), `XT30APB(2+2)` 패드 순서(`CAN_H/CAN_L/GND/VM`)를 바꾸는 커밋은 `[ICD]` 합의 없이는 merge 금지입니다.
+* **안전 규격 remind**: 어떤 브랜치에서도 `Board1 v1.1` 핀맵(`ENC_CS=21`, `STAT_LED=14`), `VREF_DIV=1`(`0x0243`), `XT30(2+2)` 극성(`Board1 v1.1 XT30PW`: `1=VM, 2=GND, 3=CAN_H, 4=CAN_L` / `PDB XT30APB`: `1=CAN_H, 2=CAN_L, 3=GND, 4=VM`)을 바꾸는 커밋은 `[ICD]` 합의 없이는 merge 금지입니다.

@@ -4,7 +4,7 @@
 
 namespace noah::config {
 
-// Power Stage & Current Sensing (Board1 v1.0)
+// Power Stage & Current Sensing (Board1 v1.1, v1.0 pin-compatible)
 inline constexpr float kNominalVbusV        = 24.0f;
 inline constexpr float kShuntResistorOhm    = 0.005f;   // 5 mOhm 3W (PA2512FKE7T0R005E)
 inline constexpr int   kDrvCsaGainVv        = 10;       // 10 V/V -> 50 mV/A, +-33A linear

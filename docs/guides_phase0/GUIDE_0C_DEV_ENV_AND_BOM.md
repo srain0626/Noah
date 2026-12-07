@@ -62,7 +62,7 @@ python -m pytest software/leg_controller/tests -v --collect-only
 
 ### ③ BOM 발주 최종 점검 (Phase 1)
 
-[BOM_PHASE1_LEG.md](../BOM_PHASE1_LEG.md) §B의 LCSC ID 8종(`ESP32-S3-WROOM-1-N8 C2913198`, `DRV8323RSRGZR C545497`, `AON6262E C431185`, 션트 `C728298`, `MT6701CT-ACD-R C3202694`, `SN65HVD230DR C12084`, `XT30APB(2+2)-M C53065086`, `AP2112K-3.3 C51118`)을 JLCPCB 장바구니에 담고:
+[BOM_PHASE1_LEG.md](../BOM_PHASE1_LEG.md) §B의 LCSC ID 9종(`ESP32-S3-WROOM-1-N8 C2913198`, `DRV8323RSRGZR C545497`, `AON6262E C431185`, 션트 `C728298`, `MT6701CT-ACD-R C3202694`, `SN65HVD230DR C12084`, `XT30PW(2+2)-M.G.B C19268030`, `PESD1CAN,215 C15771`, `AP2112K-3.3 C51118`)을 JLCPCB 장바구니에 담고:
 
 1. `Extended` 부품 실시간 재고·수수료 재확인 (주문 직전 필수)
 2. §A 기구류 수량 확인: **1호기 단품**(`5010 360KV` 후방 샤프트형 1개, `6810-2RS ×1`, `MR105ZZ ×6`)과 **다리 1세트**(`405-3M` 벨트+`20T/30T` 알루미늄 풀리, `MGN12H 500 mm` 지그) 구분 확인

@@ -15,7 +15,7 @@
 | Phase | 세부 단계 | 핵심 산출물 & 가이드 목차 | 정량 합격 게이트 (Definition of Done) | 상태 |
 | :---: | :--- | :--- | :--- | :---: |
 | **Phase 0** | 사양 · `contracts/` 확정 | [MASTER_PLAN.md](MASTER_PLAN.md), [contracts/](../contracts/README.md), [guides_phase0/](guides_phase0/README.md) | 공차중량(`≤ 5.75 kg`)·전위기어·회생클램프 전장·`ModPort-B`·병렬 ICD 4종 간섭 `0건` 검증 | **완료 (`v2.4`)** |
-| **Phase 1A** | `Ø54 mm` 4층 FOC PCB | [HARDWARE_1A_ACTUATOR_PCB.md](HARDWARE_1A_ACTUATOR_PCB.md), [hardware/easyeda/](../hardware/easyeda/README.md), [JLCPCB 패키지](../hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md) | 라이브 DRC `0건`, LCSC 누락 `0건`, Gerber/BOM/CPL/3D OBJ 검증 완료 | **완료** |
+| **Phase 1A** | `Ø66 mm` 4층 FOC PCB (`Board1 v1.1`) | [HARDWARE_1A_ACTUATOR_PCB.md](HARDWARE_1A_ACTUATOR_PCB.md), [hardware/easyeda/](../hardware/easyeda/README.md), [JLCPCB 패키지](../hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md) | 라이브 DRC `0건`, LCSC 누락 `0건`, Gerber/BOM/CPL/3D OBJ 검증 완료 | **완료 (`v1.1`)** |
 | **Phase 1B** | 액추에이터 1호기 기구 | [cad/phase1b_actuator/](../cad/phase1b_actuator/README.md) · [가이드 목차](../cad/phase1b_actuator/guides/README.md) · [**`CadLearning` 4모듈**](../cad/phase1b_actuator/cadpilot/README.md) | 단품 총중량 **`≤ 275 g`**, 외곽 **`≤ Ø85.0 × 50.0 mm`**, 무전원 역구동 마찰 **`≤ 0.25 Nm`**, 백래시 **`≤ 0.5°`**, `MT6701` 에어갭 `0.8±0.3 mm` | **가이드 완료 · 실물 출력 대기** |
 | **Phase 1C** | 펌웨어 & 단품 벤치 | [FIRMWARE_1C_ACTUATOR.md](FIRMWARE_1C_ACTUATOR.md), [가이드 목차](../firmware/actuator_esp32s3/guides/README.md), `grade.ps1` | 호스트 테스트 전 항목 PASS, `1 kHz` MIT-CAN 손실 **`< 0.05%`**, 오픈벤치 연속 `10 A` 5분 구동 시 MOSFET **`< 75 °C`**, 워치독 `200 ms` 차단 | **스타터 키트 + `1C-0~7` 가이드 완료 · 실물 대기** |
 | **Phase 2** | 3-DOF 다리 & 수직 지그 | [cad/phase2_leg_jig/](../cad/phase2_leg_jig/guides/README.md) · [**`CadLearning` 3모듈**](../cad/phase2_leg_jig/cadpilot/README.md), [noah_hardware](../software/ros2_ws/src/noah_hardware/guides/README.md), [noah_leg_controllers](../software/ros2_ws/src/noah_leg_controllers/guides/README.md) | 하드스톱 호밍 반복 정밀도 **`≤ ±0.5°`**, `1 kHz` 지터 **`< 0.25 ms`**, `2.5 kg` 스쿼트 50회 벨트 이빨 튐/기어 손상 `0건`, **`10 cm` 자유낙하 착지** 및 `MGN12H 500 mm` 지그 점프 이륙 | **가이드 완료 · 병렬 착수 가능** |
@@ -62,7 +62,7 @@ flowchart TB
 ### Track 1C & 3-HW. 펌웨어 `1C-0` 보완 · 실물 벤치 · 안전 배전 보드 (`firmware/`, `hardware/`)
 * [x] **Phase `1C-0` 공용 인프라 패치** *(완료)*: `actuator_config.h`(`7.0:1 / 25A / 6.0Nm`) 갱신 및 `stage0_production_app.h` 인터럽트 기반 TWAI 수신(`twai_can_esp32` RX ISR 알림)·CLI `id 1..15`·`setEnabled(true)` 시 `DRV8323` SPI 레지스터 재초기화·소프트웨어 OCP(`tel.max_phase_abs_a` max-hold 연결) *(스타터 키트 `core/*.h` 빈칸 유지)*.
 * [ ] **6S `5-Branch` 회생 브레이크 안전 PDB (`hardware/pdb_estop_3/`)**: `45A Slow-Blow` 퓨즈, `> 28.5 V` 능동 회생 저항 클램프, 듀얼 `5.1V/5A + 5.0V/3A` 동기식 벅, `can4` `PESD1CAN` ESD 및 종단 회로 설계.
-* [ ] **`Board1 v1.0` 실물 Stage 1~5 벤치 측정 리포트** 및 차기 `Board1 v1.1` 개선안(켈빈 센싱, `PESD1CAN` 내장).
+* [x] **`Board1 v1.1` 개정 (`Ø66.0 mm` · 직각 `XT30PW` · `D4 PESD1CAN,215`)** *(설계/DRC 0건/JLCPCB 내보내기 완료)* · [ ] **`Board1 v1.1` 실물 Stage 1~5 벤치 측정 리포트** 및 차기 개정안(켈빈 센싱 등).
 
 ### Track 2B ~ 5. `ROS 2 Jazzy` 하드웨어 브릿지 · MuJoCo 트윈 · 보행 · 비전 (`software/ros2_ws/`, `sim/`)
 * [ ] **`noah_hardware` & 독립 `vcan0~vcan4` 멀티노드 데몬 (`Track 2B/3C-SW`)**: `1 kHz` 파이프라인 SocketCAN `SystemInterface` 및 무릎 `1.5:1` 벨트 스케일링.

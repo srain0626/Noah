@@ -1,6 +1,6 @@
-# Stage 1C 액추에이터 펌웨어 및 PC CAN 벤치 레퍼런스 (`Noah QDD FOC v1.0`)
+# Stage 1C 액추에이터 펌웨어 및 PC CAN 벤치 레퍼런스 (`Noah QDD FOC v1.1`)
 
-이 문서는 **`Noah QDD FOC v1.0` (`Board1`, Ø54 mm 4층 PCB)** 용 ESP32-S3 SimpleFOC + MIT-CAN 펌웨어(`firmware/actuator_esp32s3/`)와 PC 측 MIT-CAN 컨트롤러·가상 액추에이터 벤치(`software/leg_controller/`)의 아키텍처, 프로토콜, 그리고 실물 보드 도착 후 수행할 **5단계 안전 브링업 체크리스트**를 정리한 기술 레퍼런스입니다.
+이 문서는 **`Noah QDD FOC v1.1` (`Board1 v1.1`, `Ø66 mm` 4층 PCB, `v1.0`과 GPIO 핀맵 100% 호환)** 용 ESP32-S3 SimpleFOC + MIT-CAN 펌웨어(`firmware/actuator_esp32s3/`)와 PC 측 MIT-CAN 컨트롤러·가상 액추에이터 벤치(`software/leg_controller/`)의 아키텍처, 프로토콜, 그리고 실물 보드 도착 후 수행할 **5단계 안전 브링업 체크리스트**를 정리한 기술 레퍼런스입니다.
 
 ---
 

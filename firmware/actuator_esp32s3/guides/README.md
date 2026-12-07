@@ -21,7 +21,7 @@
 
 | 단계 | 가이드 | 직접 채울 파일 | 이번 단계에서 익히는 핵심 기술 | 자가 채점 명령 |
 | :-: | :--- | :--- | :--- | :--- |
-| `0` | *(기본 제공)* | [board_pins.h](../include/board_pins.h) | `Board1 v1.0` 실물 핀맵 불변식 (`3/3 PASS` 상태) | `.\firmware\actuator_esp32s3\grade.ps1 0` |
+| `0` | *(기본 제공)* | [board_pins.h](../include/board_pins.h) | `Board1 v1.1` (`v1.0` 호환) 실물 핀맵 불변식 (`3/3 PASS` 상태) | `.\firmware\actuator_esp32s3\grade.ps1 0` |
 | **1C-1** | [GUIDE_1C1_ANALOG_SENSORS.md](GUIDE_1C1_ANALOG_SENSORS.md) | [analog_sensors.h](../include/core/analog_sensors.h) | `float` 실수 수식, `if`/`\|\|`, `std::log`, `NaN` 방어 | `.\firmware\actuator_esp32s3\grade.ps1 1` |
 | **1C-2** | [GUIDE_1C2_SPI_PROTOCOLS.md](GUIDE_1C2_SPI_PROTOCOLS.md) | [drv8323_regs.h](../include/core/drv8323_regs.h) · [crc6_mt6701.h](../include/core/crc6_mt6701.h) | 2진수/16진수, 비트 연산(`<< >> & \| ^`), 룩업 테이블 | `.\firmware\actuator_esp32s3\grade.ps1 2` |
 | **1C-3** | [GUIDE_1C3_MIT_CAN.md](GUIDE_1C3_MIT_CAN.md) | [mit_can_codec.h](../include/core/mit_can_codec.h) | `std::clamp`, 반올림, `for`/`switch`, 8바이트 니블 패킹 | `.\firmware\actuator_esp32s3\grade.ps1 3` |
@@ -36,4 +36,4 @@
 | 단계 | 가이드 | 대상 파일 / 조건 | 핵심 내용 | 합격 기준 (DoD) |
 | :-: | :--- | :--- | :--- | :--- |
 | **1C-0** | [GUIDE_1C0_INFRA_PATCH.md](GUIDE_1C0_INFRA_PATCH.md) | [actuator_config.h](../include/actuator_config.h) · [stage0_production_app.h](../src/stages/stage0_production_app.h) | `7.0:1 / 25 A / 6.0 Nm` 상수 정렬, 인터럽트/큐 기반 TWAI 수신(`1 kHz`), USB CLI `id 1..15`, `setEnabled(true)` 시 `DRV8323` 재초기화 | `grade.ps1 all` & `grade.ps1 pio` 통과 *(스타터 키트 `include/core/*.h` 빈칸 미수정)* |
-| **1C-7** | [GUIDE_1C7_HARDWARE_BRINGUP.md](GUIDE_1C7_HARDWARE_BRINGUP.md) | `stage1_board_check` ~ `stage5_can_test` + `noah_esp32s3` | 실물 `Board1 v1.0` 수령 후 전류제한 PSU(`0.5 A → 3 A`) 5단계 안전 브링업 및 부하 열시험 | `DRV8323 R6=0x243` 리드백, `1 kHz` CAN 손실 `< 0.05%`, `10 A` 5분 MOSFET `< 75 °C` |
+| **1C-7** | [GUIDE_1C7_HARDWARE_BRINGUP.md](GUIDE_1C7_HARDWARE_BRINGUP.md) | `stage1_board_check` ~ `stage5_can_test` + `noah_esp32s3` | 실물 `Board1 v1.1` 수령 후 전류제한 PSU(`0.5 A → 3 A`) 5단계 안전 브링업 및 부하 열시험 | `DRV8323 R6=0x243` 리드백, `1 kHz` CAN 손실 `< 0.05%`, `10 A` 5분 MOSFET `< 75 °C` |

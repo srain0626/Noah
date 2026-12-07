@@ -55,7 +55,7 @@ public:
         if (comms_task_ != nullptr) {
             can_.attachRxNotify(comms_task_);
         }
-        Serial.printf("=== Noah QDD FOC v1.0 Ready (Node=%u, Gear=%.1f:1, Cal=%d) ===\n",
+        Serial.printf("=== Noah QDD FOC v1.1 Ready (Node=%u, Gear=%.1f:1, Cal=%d) ===\n",
                       stored_cal_.node_id, stored_cal_.gear_ratio, stored_cal_.calibrated ? 1 : 0);
     }
 

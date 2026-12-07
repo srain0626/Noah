@@ -1,6 +1,6 @@
 # 드라이버 확정 구성 (Option B) & ESP32-S3 핀맵
 
-- EasyEDA Pro 프로젝트: `Noah` (`projectId`: `4ce6ab23e2a14a8593717abf3dcc4836`) — **회로도(`P1`) 및 4층 PCB(`Board1 v1.0`) 설계·검증 완료(DRC 0건)**
+- EasyEDA Pro 프로젝트: `Noah` (`projectId`: `4ce6ab23e2a14a8593717abf3dcc4836`) — **회로도(`P1`) 및 4층 PCB(`Board1 v1.1`, `Ø66.0 mm`) 설계·검증 완료(DRC 0건)**
 - 전체 상세 레퍼런스(전원 수식, 4층 스택업, 트러블슈팅, 제조 파일): [HARDWARE_1A_ACTUATOR_PCB.md](../../docs/HARDWARE_1A_ACTUATOR_PCB.md)
 
 ## 확정 부품
@@ -10,13 +10,14 @@
 | 게이트 드라이버+CSA+벅 | DRV8323RSRGZR | C545497 |
 | 60V MOSFET (저가형) ×6 | AON6262E (PDFN-8, 60V, 6.2 mΩ) | C431185 |
 | 전류 션트 ×3 | PA2512FKE7T0R005E (5 mΩ, 3 W) | C728298 |
-| 전원+CAN 커넥터 ×2 (데이지체인) | XT30APB(2+2)-M (`1:CAN_H, 2:CAN_L, 3:GND, 4:VM`) | C53065086 |
+| 전원+CAN 커넥터 ×2 (직각 데이지체인) | XT30PW(2+2)-M.G.B (`1:VM, 2:GND, 3:CAN_H, 4:CAN_L`) | C19268030 |
+| CAN ESD 보호 다이오드 (`D4`) | PESD1CAN,215 (SOT-23) | C15771 |
 | MCU | ESP32-S3-WROOM-1-N8 | C2913198 |
 | 엔코더 (STD 재고 0이라 교체) | MT6701CT-ACD-R | C3202694 |
 | CAN 트랜시버 | SN65HVD230DR (TI) | C12084 |
 | 3.3V LDO | AP2112K-3.3TRG1 | C51118 |
 
-> 전체 63개 부품(27종) 최종 BOM: [BOM_Noah_QDD_FOC_v1.0.csv](../jlcpcb/BOM_Noah_QDD_FOC_v1.0.csv)
+> 전체 64개 부품(28종) 최종 BOM: [BOM_Noah_QDD_FOC_v1.1.csv](../jlcpcb/BOM_Noah_QDD_FOC_v1.1.csv)
 
 ## ESP32-S3-WROOM-1-N8 핀맵 (실물 PCB `Board1` 검증 완료)
 
@@ -40,7 +41,7 @@
 | | BOOT 버튼 | 0 (`Pad 27`) |
 | | EN | RC 리셋 (10kΩ + 1µF + `SW1`) |
 
-## DRV8323RS 내장 벅 핀 (48-VQFN, `Board1 v1.0` 검증 완료)
+## DRV8323RS 내장 벅 핀 (48-VQFN, `Board1 v1.1` 검증 완료)
 
 | 핀 | 번호 | 역할 |
 | :--- | :---: | :--- |

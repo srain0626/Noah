@@ -702,7 +702,7 @@ def run(_context: str):
     app, _d, root = _init()
     cov = _find_body(root, 'Rear_PCB_Cover')
     sk = root.sketches.add(_offset_plane(root, 1.15))
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.72)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.32)
     ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
     ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.95))
     ei.participantBodies = [cov]
@@ -716,9 +716,8 @@ def run(_context: str):
     app, _d, root = _init()
     cov = _find_body(root, 'Rear_PCB_Cover')
     sk = root.sketches.add(_offset_plane(root, 0.20))
-    for sx in (-1.6263, 1.6263):
-        for sy in (-1.6263, 1.6263):
-            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.40)
+    for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.40)
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
@@ -735,9 +734,8 @@ def run(_context: str):
     app, _d, root = _init()
     cov = _find_body(root, 'Rear_PCB_Cover')
     sk = root.sketches.add(_offset_plane(root, 0.65))
-    for sx in (-1.6263, 1.6263):
-        for sy in (-1.6263, 1.6263):
-            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.20)
+    for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.20)
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
@@ -753,14 +751,24 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     cov = _find_body(root, 'Rear_PCB_Cover')
-    sk = root.sketches.add(root.xZConstructionPlane)
-    sk.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-4.3, -1.15, 0), adsk.core.Point3D.create(-2.6, -0.2, 0))
-    sk.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(2.6, -1.15, 0), adsk.core.Point3D.create(4.3, -0.2, 0))
+    sk = root.sketches.add(_offset_plane(root, 1.15))
+    for ang_deg in (30.0, 210.0):
+        c, s = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))
+        nx, ny = -s, c
+        pts = [
+            (2.40 * c - 0.75 * nx, 2.40 * s - 0.75 * ny),
+            (4.35 * c - 0.75 * nx, 4.35 * s - 0.75 * ny),
+            (4.35 * c + 0.75 * nx, 4.35 * s + 0.75 * ny),
+            (2.40 * c + 0.75 * nx, 2.40 * s + 0.75 * ny),
+        ]
+        for i in range(4):
+            p0, p1 = pts[i], pts[(i + 1) % 4]
+            sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
     ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)
-    ei.setSymmetricExtent(adsk.core.ValueInput.createByReal(0.9), True)
+    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-1.15))
     ei.participantBodies = [cov]
     root.features.extrudeFeatures.add(ei)
     if app.activeViewport:
@@ -771,12 +779,21 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     cov = _find_body(root, 'Rear_PCB_Cover')
-    pi = root.constructionPlanes.createInput()
-    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(-4.30))
-    sk = root.sketches.add(root.constructionPlanes.add(pi))
-    sk.sketchCurves.sketchLines.addTwoPointRectangle(adsk.core.Point3D.create(-0.95, 0.4692 - 0.6, 0), adsk.core.Point3D.create(-0.25, 0.4692 + 0.6, 0))
+    sk = root.sketches.add(_offset_plane(root, 1.00))
+    c, s = math.cos(math.radians(120.0)), math.sin(math.radians(120.0))
+    nx, ny = -s, c
+    cx, cy = 0.224, 2.612
+    pts = [
+        (cx - 0.60 * nx, cy - 0.60 * ny),
+        (cx + 2.20 * c - 0.60 * nx, cy + 2.20 * s - 0.60 * ny),
+        (cx + 2.20 * c + 0.60 * nx, cy + 2.20 * s + 0.60 * ny),
+        (cx + 0.60 * nx, cy + 0.60 * ny),
+    ]
+    for i in range(4):
+        p0, p1 = pts[i], pts[(i + 1) % 4]
+        sk.sketchCurves.sketchLines.addByTwoPoints(adsk.core.Point3D.create(p0[0], p0[1], 0), adsk.core.Point3D.create(p1[0], p1[1], 0))
     ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
-    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.6))
+    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.70))
     ei.participantBodies = [cov]
     root.features.extrudeFeatures.add(ei)
     if app.activeViewport:
@@ -799,7 +816,7 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     sk = root.sketches.add(_offset_plane(root, 0.65))
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.70)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.30)
     ext = root.features.extrudeFeatures.addSimple(sk.profiles.item(0), adsk.core.ValueInput.createByReal(0.16), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
     ext.bodies.item(0).name = 'Board1_Ref'
     if app.activeViewport:

@@ -1,6 +1,6 @@
 #pragma once
 
-// Exact GPIO pinout for Noah QDD FOC v1.0 (Board1, ESP32-S3-WROOM-1-N8).
+// Exact GPIO pinout for Noah QDD FOC v1.1 (Board1 v1.1, v1.0 pin-compatible, ESP32-S3-WROOM-1-N8).
 // Verified against docs/HARDWARE_1A_ACTUATOR_PCB.md.
 // NOTE: Board1 swapped ENC_CS (21) and STAT_LED (14) relative to the early draft.
 

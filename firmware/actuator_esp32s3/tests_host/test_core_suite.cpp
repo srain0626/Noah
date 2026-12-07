@@ -59,7 +59,7 @@ struct StageResult {
 };
 
 StageResult run_stage0() {
-    StageResult r{0, "Stage 0: Board1 v1.0 Pinmap & GPIO Invariants"};
+    StageResult r{0, "Stage 0: Board1 v1.1 (v1.0-compatible) Pinmap & GPIO Invariants"};
     r.check_eq(kPinEncCs, 21, "ENC_CS == GPIO21");
     r.check_eq(kPinStatLed, 14, "STAT_LED == GPIO14");
     const std::vector<int> used = {

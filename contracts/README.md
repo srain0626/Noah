@@ -8,7 +8,7 @@
 | :--- | :--- | :--- |
 | [system_params.yaml](system_params.yaml) | 전 트랙 공통 | 체급·질량 예산, 몸통/링크 기구학 치수, `7.0:1`/`10.5:1` 감속기 및 반사 관성(`armature`), 12축 관절 부호·ROM·하드스톱 각도, `can0~can4` ID 매핑, `mount_top_front` TF 좌표 |
 | [icd_mechanical.md](icd_mechanical.md) | Track `1B`, `2-CAD`, `3-CAD`, `6-CAD` | 액추에이터 외곽(`Ø85×68 mm`) 및 볼트원(`PCD Ø76 / Ø32 mm`), 다리-몸통 결합부, 수직 지그(`MGN12H 500 mm`), 상판 `Noah-ModPort`(`40×40 mm M4`), H2D 출력 공차 |
-| [icd_electrical_can.md](icd_electrical_can.md) | Track `1A`, `1C`, `3-HW`, `2B/3C-SW`, `6` | `XT30APB(2+2)` 핀맵, `>28.5V` 회생 브레이크 클램프 내장 `5-Branch` PDB, 듀얼 `5V`(`5A+3A`) 전원, `can0~can4` 종단·ESD·Cold-Swap 규칙, Phase 1C 선행 패치 요건 |
+| [icd_electrical_can.md](icd_electrical_can.md) | Track `1A`, `1C`, `3-HW`, `2B/3C-SW`, `6` | `XT30(2+2)` (`Board1 v1.1 XT30PW` / `PDB XT30APB`) 핀맵, `>28.5V` 회생 브레이크 클램프 내장 `5-Branch` PDB, 듀얼 `5V`(`5A+3A`) 전원, `can0~can4` 종단·ESD·Cold-Swap 규칙, Phase 1C 선행 패치 요건 |
 | [icd_ros2_interfaces.md](icd_ros2_interfaces.md) | Track `2B/3C-SW`, `4`, `5`, `6-SW` | `REP-103` 좌표계, 커스텀 5-파라미터 `ros2_control` MIT 인터페이스(`stiffness`, `damping`), `mujoco_ros2_control` 플러그인 수식, 패키지별 단일 소유권, TF·토픽 계약 |
 
 ## 경계 계약 변경 원칙 (RFC Rule)

@@ -76,6 +76,11 @@ def test_system_params_v24_cross_check() -> None:
     r3b3 = (REPO_ROOT / "cad/phase3_chassis/cadpilot/noah-3b3-modport-camera.json").read_text(encoding="utf-8")
     assert "+30" in r3b3 and "+52" in r3b3 and "+270" in r3b3
 
+    assert params["actuator_qdd"]["pcb_driver"]["outer_diameter_mm"] == pytest.approx(66.0)
+    r1b4 = (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b4-pcb-cover-assembly.json").read_text(encoding="utf-8")
+    assert "66.4" in r1b4 and "66.0" in r1b4
+    assert "Ø54.4" not in r1b4 and "16.263" not in r1b4
+
 
 def test_fusion_scripts_use_cm_scale_not_raw_mm() -> None:
     num_re = re.compile(r"(?:createByReal|Point3D\.create)\(([^)]+)\)")

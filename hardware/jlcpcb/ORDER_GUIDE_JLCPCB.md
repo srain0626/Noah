@@ -1,13 +1,16 @@
-# JLCPCB 발주 및 테스트 가이드 (`Noah QDD FOC v1.0`)
+# JLCPCB 발주 및 테스트 가이드 (`Noah QDD FOC v1.1`)
+
+> **기존 `v1.0` (`Ø54.0 mm`) 제조 파일**: [archive/v1.0/README.md](archive/v1.0/README.md)에 보관되어 있습니다.  
+> **`v1.0 → v1.1` 주요 변경**: 외경 `Ø54.0 → Ø66.0 mm`, 전원/CAN 커넥터 직각(ㄱ자) `XT30PW(2+2)-M.G.B` (`C19268030`), CAN 양방향 ESD 보호 다이오드 `D4 PESD1CAN,215` (`C15771`) 추가.
 
 ## 1. 생성된 제조 파일 목록 (`hardware/jlcpcb/`)
 | 파일 | 용도 | 비고 |
 | :--- | :--- | :--- |
-| [Gerber_Noah_QDD_FOC_v1.0.zip](Gerber_Noah_QDD_FOC_v1.0.zip) | 4층 PCB 거버 + 드릴 | Top/Inner1/Inner2/Bottom, GKO 외곽, PTH/NPTH 드릴 포함 |
-| [BOM_Noah_QDD_FOC_v1.0.csv](BOM_Noah_QDD_FOC_v1.0.csv) | 전체 BOM (63개 부품, 27종) | LCSC 코드 100% 포함 (`Basic 40 + Extended 23`) |
-| [CPL_Noah_QDD_FOC_v1.0.csv](CPL_Noah_QDD_FOC_v1.0.csv) | 전체 Pick & Place (63개) | 양면 SMT + THT 주문 시 사용 |
-| [CPL_TopOnly_SMT_v1.0.csv](CPL_TopOnly_SMT_v1.0.csv) | **단면 Top SMT 전용 CPL (59개)** | **비용 절감 추천**: `U4, C24`(뒷면) 및 `CN1, CN2`(수납땜) 제외 |
-| [Noah_QDD_FOC_v1.0.obj](Noah_QDD_FOC_v1.0.obj) | 3D 형상 모델 (OBJ) | Fusion 360 기구 간섭 확인용 (`3.2 MB`) |
+| [Gerber_Noah_QDD_FOC_v1.1.zip](Gerber_Noah_QDD_FOC_v1.1.zip) | 4층 PCB 거버 + 드릴 | Top/Inner1/Inner2/Bottom, GKO 외곽, PTH/NPTH/Via 드릴 포함 |
+| [BOM_Noah_QDD_FOC_v1.1.csv](BOM_Noah_QDD_FOC_v1.1.csv) | 전체 BOM (64개 부품, 28종) | LCSC 코드 100% 포함 (`0건` 누락, `CN1/CN2=C19268030`, `D4=C15771`) |
+| [CPL_Noah_QDD_FOC_v1.1.csv](CPL_Noah_QDD_FOC_v1.1.csv) | 전체 Pick & Place (64개) | 양면 SMT + THT 주문 시 사용 |
+| [CPL_TopOnly_SMT_v1.1.csv](CPL_TopOnly_SMT_v1.1.csv) | **단면 Top SMT 전용 CPL (60개)** | **비용 절감 추천**: `U4, C24`(뒷면) 및 `CN1, CN2`(직각 THT 수납땜) 제외 |
+| `Noah_QDD_FOC_v1.1.obj` | 3D 형상 모델 (OBJ, 로컬 생성) | Fusion 360 기구 간섭 확인용 (`.gitignore`로 Git 추적 제외) |
 
 ---
 
@@ -15,18 +18,21 @@
 
 ### A. PCB Fabrication (4-Layer)
 * **Layers**: `4`
-* **Dimensions**: `54 mm × 54 mm` (원형 외곽)
+* **Dimensions**: `66 mm × 66 mm` (원형 외곽, `Ø66.0 mm`)
 * **PCB Thickness**: `1.6 mm`
 * **Outer Copper Weight**: `1 oz` (권장; 고토크 연속 구동 시 `2 oz` 선택 가능)
 * **Inner Copper Weight**: `0.5 oz` (`JLC04161H-7628` 표준 스택업)
 * **Surface Finish**: `LeadFree HASL` 또는 `ENIG` (`DRV8323RS` 0.5mm 피치 QFN 실장 안정성은 `ENIG`가 유리, 가성비는 `HASL`)
 * **Via Covering**: `Tenting Vias` (또는 `Plugged` — 3상/드레인 비아 납 빠짐 방지)
-* **Min Via Hole/Dia**: 배선 비아 전체 `≥ 0.305 / 0.452 mm`, `U3` EPAD 내장 비아 `0.25 / 0.40 mm` → **4층 표준 추가금 없음**
+* **Min Via Hole/Dia**: 독립 배선/전원 비아 `205`개 전체 `≥ 0.305 / 0.457 mm` (`12 / 18 mil`), `U3` EPAD 내장 써멀 비아 `12`개 `0.25 / 0.40 mm` → **4층 표준 추가금 없음**
 
 ### B. PCB Assembly (SMT 조립 비용 절감 팁)
-* **단면 Top SMT 권장**: 전체 63개 부품 중 **59개가 Top(앞면)** 에 있고, Bottom(뒷면)에는 **`U4 (MT6701)`** 와 **`C24 (100nF)`** 딱 2개만 있습니다.
-  * `CPL_TopOnly_SMT_v1.0.csv`로 Top SMT만 맡기면 **양면 SMT 셋업비 + THT 수납땜비(`CN1, CN2`)를 크게 절약**할 수 있고, `U4, C24, CN1, CN2`만 직접 납땜하면 됩니다.
-  * 편의를 원하면 `CPL_Noah_QDD_FOC_v1.0.csv`로 전체 조립도 가능합니다.
+* **단면 Top SMT 권장**: 전체 64개 부품 중 **62개가 Top(앞면)**(`SMD 60` + `THT CN1/CN2 2`)에 있고, Bottom(뒷면)에는 **`U4 (MT6701)`** 와 **`C24 (100nF)`** 딱 2개만 있습니다.
+  * `CPL_TopOnly_SMT_v1.1.csv`로 Top SMT만 맡기면 **양면 SMT 셋업비 + THT 수납땜비(`CN1, CN2`)를 크게 절약**할 수 있고, `U4, C24, CN1, CN2`만 직접 납땜하면 됩니다.
+  * 편의를 원하면 `CPL_Noah_QDD_FOC_v1.1.csv`로 전체 조립도 가능합니다.
+* **`CN1, CN2` (`XT30PW(2+2)-M.G.B`, `C19268030`) 핀배열 주의**:
+  * **`Pad 1` (`Ø1.90 mm` 대전류 `+`): `VM` (`24V`)**, **`Pad 2` (`Ø1.90 mm` 대전류 `-`): `GND`**, **`Pad 3` (`Ø0.914 mm`): `CAN_H`**, **`Pad 4` (`Ø0.914 mm`): `CAN_L`**.
+  * `v1.0` (`XT30APB(2+2)-M`)과 PCB 핀 번호 순서(`1~4`)는 반대이지만, 물리적으로 동일한 키잉 규격의 `XT30(2+2)-F` 암 커넥터와 결합합니다. 통전 전 반드시 멀티미터로 `+VM / -GND` 극성을 확인하세요.
 * **CAN 종단 저항 (`R16 = 120Ω`, `R17 = 0Ω`)**:
   * 데이지체인 **끝단 노드(1번 또는 마지막 보드)** 는 `R17 (0Ω)`을 유지해 `120Ω` 종단 활성화.
   * **중간 노드**로 쓸 보드는 `R17 (0Ω)`만 인두기로 제거(디솔더링)하면 됩니다.

@@ -1,6 +1,14 @@
-# OPTIMAL_TOPOLOGY — 최적 위상 탐색 결과 (Board1에 적용됨 — 아래 '적용 상태' 참고)
+# OPTIMAL_TOPOLOGY — 초기 v1.0 위상 탐색 기록 & Board1 v1.1 실물 기준
 
-> 생성: `optimize_topology.py` → `make_report.py`. 적용 가능한 좌표는 `optimal_topology.json` *(로컬 최적화 생성본)*, 그림은 [optimal_topology_preview.svg](optimal_topology_preview.svg).
+> **참고**: 아래 표와 그림([optimal_topology_preview.svg](optimal_topology_preview.svg))은 초기 `Board1 v1.0` (`Ø54.0 mm`, 63개 부품) 단계의 SA 위상 탐색 기록입니다.  
+> **현재 확정 레이아웃 (`Board1 v1.1`, `Ø66.0 mm`, 64개 부품)** 주요 고정 좌표:
+> - `U3 (ESP32-S3)`: `(0.00, +15.00) mm`, `Top`, `rot=0°`
+> - `U2 (DRV8323RS)`: `(0.00, +0.30) mm`, `Top`, `rot=0°`
+> - `U4 (MT6701)`: `(0.00, 0.00) mm`, `Bottom`, `rot=180°` (잠금) · `C24`: `(-0.64, -4.57) mm`, `Bottom`
+> - `CN1 (XT30PW)`: `(-25.00, 0.00) mm`, `Top`, `rot=270°` · `CN2 (XT30PW)`: `(+25.00, 0.00) mm`, `Top`, `rot=90°`
+> - `D4 (PESD1CAN,215)`: `(-19.50, -8.50) mm`, `Top`, `rot=90°` · `USBC1`: `(-15.00, +21.50) mm`, `Top`, `rot=180°`
+> - `4× M3`: `(±23.00, ±14.00) mm` · 모터 패드(`R=29.0 mm`): `SHA(-14.50,-25.11)`, `SHB(0,-29.00)`, `SHC(+14.50,-25.11)`
+> - 전체 실물 좌표는 [CPL_Noah_QDD_FOC_v1.1.csv](../jlcpcb/CPL_Noah_QDD_FOC_v1.1.csv)를 참조하세요.
 
 ## 방법 / 한계 (솔직하게)
 - 입력: 라이브 보드 부품 좌표(63개), 회로 넷리스트(57넷), Specctra DSN(U2 신호핀 오프셋 34개 복원).

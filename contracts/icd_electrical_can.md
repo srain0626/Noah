@@ -1,17 +1,21 @@
 # Electrical & CAN Bus Interface Control Document (`icd_electrical_can.md`)
 
-본 문서는 `Board1 v1.0`(액추에이터 드라이버), `Track 3-HW`(`5-Branch` 안전 배전/E-Stop 보드), `Track 1C`(펌웨어), `Track 2B/3C-SW`(호스트 CAN 드라이버), `Track 6`(상판 확장 모듈) 간의 **전원·안전·CAN 통신 경계 계약**입니다.
+본 문서는 `Board1 v1.1`(액추에이터 드라이버, `Ø66.0 mm`), `Track 3-HW`(`5-Branch` 안전 배전/E-Stop 보드), `Track 1C`(펌웨어), `Track 2B/3C-SW`(호스트 CAN 드라이버), `Track 6`(상판 확장 모듈) 간의 **전원·안전·CAN 통신 경계 계약**입니다.
 
 ---
 
-## 1. 불변 하드웨어 인터페이스 (`Board1 v1.0` & `XT30APB(2+2)`)
+## 1. 불변 하드웨어 인터페이스 (`Board1 v1.1` & `XT30(2+2)`)
 
-* **`Board1 v1.0` 실물 핀맵 불변식**: [AGENTS.md](../AGENTS.md) §4 및 [docs/HARDWARE_1A_ACTUATOR_PCB.md](../docs/HARDWARE_1A_ACTUATOR_PCB.md) §3 (`ENC_CS = GPIO21`, `STAT_LED = GPIO14`, `DRV8323RS` Register `0x06` `VREF_DIV = 1` [`0x0243`])을 절대 변경하지 않습니다.
-* **`CN1, CN2` 및 상판 `AUX_XT30` 공통 커넥터 핀배열 (`XT30APB(2+2)`)**:
-  * `Pad 1` (소신호): **`CAN_H`**
-  * `Pad 2` (소신호): **`CAN_L`**
-  * `Pad 3` (대전류 중앙 `-`): **`GND`**
-  * `Pad 4` (대전류 외곽 평면 `+`): **`24V VM`** (`6S LiPo/Li-Ion`: `21.0 V ~ 25.2 V`, 절대 상한 `< 30.5 V`)
+* **`Board1 v1.1` 실물 핀맵 불변식**: [AGENTS.md](../AGENTS.md) §4 및 [docs/HARDWARE_1A_ACTUATOR_PCB.md](../docs/HARDWARE_1A_ACTUATOR_PCB.md) §3 (`ENC_CS = GPIO21`, `STAT_LED = GPIO14`, `DRV8323RS` Register `0x06` `VREF_DIV = 1` [`0x0243`])을 절대 변경하지 않습니다 (`v1.0`과 펌웨어 100% 호환).
+* **`CN1, CN2` (`Board1 v1.1`: 직각 `XT30PW(2+2)-M.G.B`, `C19268030`) & CAN ESD (`D4`)**:
+  * `Pad 1` (대전류 `+`): **`24V VM`** (`6S LiPo/Li-Ion`: `21.0 V ~ 25.2 V`, 절대 상한 `< 30.5 V`)
+  * `Pad 2` (대전류 `-`): **`GND`**
+  * `Pad 3` (소신호): **`CAN_H`**
+  * `Pad 4` (소신호): **`CAN_L`**
+  * `D4 PESD1CAN,215` (`C15771`) 양방향 CAN ESD 다이오드 내장 (`Pin 1=CAN_H, Pin 2=CAN_L, Pin 3=GND`).
+* **PDB · 상판 `AUX_XT30` 수직 커넥터 핀배열 (`XT30APB(2+2)-M/F`, `v1.0`과 동일 키잉 플러그 공유)**:
+  * `Pad 1` (소신호): **`CAN_H`** / `Pad 2` (소신호): **`CAN_L`** / `Pad 3` (대전류 중앙 `-`): **`GND`** / `Pad 4` (대전류 외곽 평면 `+`): **`24V VM`**
+  * *(주의: `Board1 v1.1`의 `XT30PW(2+2)-M`은 PCB 패드 번호(`1~4`) 순서가 `XT30APB`와 반대일 뿐, 물리적으로 동일한 키잉 규격의 `XT30(2+2)-F` 암 플러그와 결합합니다. 하니스 제작 시 항상 `+VM / -GND` 극성을 멀티미터로 대조하세요.)*
 
 ---
 

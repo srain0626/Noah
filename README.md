@@ -4,7 +4,7 @@
 
 ![Noah v2.4.0 Modular 12-DOF QDD Quadruped & Mobile Manipulation Platform](docs/assets/noah_hero_banner.png)
 
-`Spec v2.4.0 (NOMAD)` · `Board1 v1.0 (ESP32-S3 + SimpleFOC)` · `ROS 2 Jazzy (Ubuntu 24.04 PREEMPT_RT)` · `MuJoCo 3.x` · `Fusion 360 + CadPilot Overlay`
+`Spec v2.4.0 (NOMAD)` · `Board1 v1.1 (ESP32-S3 + SimpleFOC)` · `ROS 2 Jazzy (Ubuntu 24.04 PREEMPT_RT)` · `MuJoCo 3.x` · `Fusion 360 + CadPilot Overlay`
 
 ---
 
@@ -39,13 +39,13 @@ Noah는 **손바닥만 한 모터 관절 하나에서 시작해 12개 관절로 
 | 12-DOF 4족보행 본체 (Phase 3~5) | QDD 액추에이터 `Act-B` 분해도 (Phase 1A/1B) | 상판 로봇팔 확장 (Phase 6) |
 | :---: | :---: | :---: |
 | ![Noah 12-DOF QDD 4족보행 로봇 예상 완성도](docs/assets/noah_quadruped_concept.png) | ![Noah QDD 액추에이터 모듈 예상 분해도](docs/assets/noah_actuator_exploded.png) | ![Noah 모듈형 로봇팔 모바일 매니퓰레이션 예상 완성도](docs/assets/noah_modular_arm_concept.png) |
-| 알루미늄 `1515` 프레임에 4개의 다리와 배터리, 온보드 컴퓨터, 전방 스테레오 카메라를 얹은 기본 본체예요. | 3D 프린팅 헤링본 유성감속기, `5010` 모터, `Ø54 mm` 원형 FOC 드라이버 보드를 하나로 묶은 핵심 관절 모듈이에요. | 본체 상판 `Noah-ModPort-B`에 5-DOF 로봇팔이나 `SO-101` 어댑터를 볼트온으로 장착해 이동형 매니퓰레이터로 확장해요. |
+| 알루미늄 `1515` 프레임에 4개의 다리와 배터리, 온보드 컴퓨터, 전방 스테레오 카메라를 얹은 기본 본체예요. | 3D 프린팅 헤링본 유성감속기, `5010` 모터, `Ø66 mm` 원형 FOC 드라이버 보드를 하나로 묶은 핵심 관절 모듈이에요. | 본체 상판 `Noah-ModPort-B`에 5-DOF 로봇팔이나 `SO-101` 어댑터를 볼트온으로 장착해 이동형 매니퓰레이터로 확장해요. |
 
 <details>
 <summary>목표 형상 상세 기구 구성 보기 (NOMAD v2.4.0 확정 사양)</summary>
 
 * **12-DOF QDD 4족 본체 (Phase 3~5)**: `COTS-A` `4× 200 mm` 블랙 `1515` 스켈레톤 케이지 + `P1-Int-B` 5종 모듈(`-12 mm` 드롭 벨리, `±32 mm` 배터리 레일, `RPi 5`/`Jetson` 호환) + 전방 `150 mm` `Cam-B` 붐(`+270, 0, +18 mm`) + `Core-A`(`d1=39 mm`, 스탠스 `218 mm`, 전폭 `346 mm`) + `Calf-2`·`Foot-A`(`R=14 mm`)
-* **QDD 액추에이터 `Act-B` 분해도 (Phase 1A/1B)**: `rear_pcb_cover`(`Z=0..11.5`, 90° 저상 XT30) + `Ø54 mm` `Board1 v1.0` → `5010 360KV` + 벨 직결 `Sun 12T` → `7.0:1` 헤링본(`Z=30.5..42.5`) → 동심 **`6810-2RS` (`50×65×7`)** + `Core-A` 크라운 전면 캡 (`Ø85×50 mm`, `Z_max=+52.0 mm` 파일럿, `≤ 275 g`)
+* **QDD 액추에이터 `Act-B` 분해도 (Phase 1A/1B)**: `rear_pcb_cover`(`Z=0..11.5`, 직각 `XT30PW` `30°/210°`) + `Ø66 mm` `Board1 v1.1` → `5010 360KV` + 벨 직결 `Sun 12T` → `7.0:1` 헤링본(`Z=30.5..42.5`) → 동심 **`6810-2RS` (`50×65×7`)** + `Core-A` 크라운 전면 캡 (`Ø85×50 mm`, `Z_max=+52.0 mm` 파일럿, `≤ 275 g`)
 * **상판 `Noah-ModPort-B` 로봇팔 확장 (Phase 6)**: 동일 `1515` 본체 `ModPort-B`(`+30, 0, +52 mm`, `X=+10/+50` 크로스바 `M4` 직결)에 `Noah-Arm` 5-DOF 매니퓰레이터 또는 `SO-101` 어댑터 볼트온 장착(후방 `AUX_XT30` Cold-Swap · `AUX_USB`)
 
 </details>
@@ -149,7 +149,7 @@ Phase 1C(`ESP32-S3` SimpleFOC + MIT-CAN 펌웨어 및 단품 벤치)는 **직접
 
 #### 4. 모터 드라이버 PCB 설계하거나 바로 발주하기
 
-Phase 1A(`Ø54 mm` 4층 FOC 드라이버 PCB `Board1 v1.0`)는 설계와 검증이 완료되어 있어요. 원하는 방식 하나를 골라 시작해요.
+Phase 1A(`Ø66 mm` 4층 FOC 드라이버 PCB `Board1 v1.1`)는 설계와 검증이 완료되어 있어요. 원하는 방식 하나를 골라 시작해요.
 
 * **직접 설계하기**: [hardware/easyeda/README.md](hardware/easyeda/README.md) 목차를 따라 [GUIDE_1A1_POWER.md](hardware/easyeda/GUIDE_1A1_POWER.md) ~ [GUIDE_1A5_PCB_LAYOUT.md](hardware/easyeda/GUIDE_1A5_PCB_LAYOUT.md) 순서로 EasyEDA Pro에서 회로도와 4층 레이아웃을 작성해요 (`ENC_CS=GPIO21`, `DRV8323RS 0x06=0x0243`).
 * **바로 발주하기**: DRC `0건` 검증이 끝난 Gerber/BOM/CPL 제조 패키지는 [hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md](hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md)와 [docs/HARDWARE_1A_ACTUATOR_PCB.md](docs/HARDWARE_1A_ACTUATOR_PCB.md)에서 확인할 수 있어요.
@@ -199,7 +199,7 @@ Phase 1A(`Ø54 mm` 4층 FOC 드라이버 PCB `Board1 v1.0`)는 설계와 검증�
 Noah/
 ├── contracts/   # 모든 트랙이 맞추는 공통 치수·전장·통신 기준 (ICD 4종)
 ├── docs/        # 전체 마스터 플랜, 로드맵, 부품 목록(BOM), 가이드 허브
-├── hardware/    # 모터 드라이버 PCB(Board1 v1.0) & 안전 배전 보드(PDB)
+├── hardware/    # 모터 드라이버 PCB(Board1 v1.1) & 안전 배전 보드(PDB)
 ├── cad/         # Fusion 360 3D 모델링 가이드 & CadLearning 레시피
 ├── firmware/    # ESP32-S3 액추에이터 펌웨어 학습 키트 & 자동 채점기
 ├── software/    # PC 단품 벤치 CLI & ROS 2 Jazzy 제어 패키지 8종
@@ -217,7 +217,7 @@ Noah/
 | [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) · [docs/ROADMAP.md](docs/ROADMAP.md) | 전체 시스템 사양서(`v2.4.0`), Phase 0~6 정량 합격 게이트(DoD) 및 오픈 기여 트랙 |
 | [docs/HARDWARE_1A_ACTUATOR_PCB.md](docs/HARDWARE_1A_ACTUATOR_PCB.md) · [docs/MECHANICAL_1B_ACTUATOR.md](docs/MECHANICAL_1B_ACTUATOR.md) · [docs/FIRMWARE_1C_ACTUATOR.md](docs/FIRMWARE_1C_ACTUATOR.md) | 액추에이터 단품 3대 Tier 1 레퍼런스 (1A FOC PCB · 1B 헤링본 기구 · 1C ESP32-S3 펌웨어) |
 | [docs/HARDWARE_3_SAFETY_PDB.md](docs/HARDWARE_3_SAFETY_PDB.md) · [docs/SIM_4_MUJOCO_TWIN.md](docs/SIM_4_MUJOCO_TWIN.md) | Phase 3 6S 회생 브레이크 안전 PDB 및 Phase 4 MuJoCo 3.x 5-파라미터 디지털 트윈 레퍼런스 |
-| [hardware/easyeda/](hardware/easyeda/README.md) · [hardware/jlcpcb/](hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md) · [hardware/pdb_estop_3/](hardware/pdb_estop_3/README.md) | `Board1 v1.0` 회로/레이아웃 가이드, Direct Bridge 확장, JLCPCB 발주 패키지, `5-Branch` 안전 PDB |
+| [hardware/easyeda/](hardware/easyeda/README.md) · [hardware/jlcpcb/](hardware/jlcpcb/ORDER_GUIDE_JLCPCB.md) · [hardware/pdb_estop_3/](hardware/pdb_estop_3/README.md) | `Board1 v1.1` 회로/레이아웃 가이드, Direct Bridge 확장, JLCPCB 발주 패키지, `5-Branch` 안전 PDB |
 | [cad/cadpilot/](cad/cadpilot/README.md) · `tools/cadlearning/` | **`CadLearning` (`CadPilot Overlay`) 허브 & 내장 서브모듈**: 전 트랙 14모듈(112스텝) 인터랙티브 CAD 빌더·검증(`19` pytest)·자동 부트스트랩 |
 | [cad/phase1b_actuator/](cad/phase1b_actuator/README.md) ([cadpilot/](cad/phase1b_actuator/cadpilot/README.md)) | `[Track 1B]` `7.0:1` 헤링본 액추에이터 가이드, 파라메트릭 기어 스크립트, `1B-1~4` CadPilot 레시피 |
 | [cad/envelopes/](cad/envelopes/README.md) · [cad/phase2_leg_jig/](cad/phase2_leg_jig/README.md) · [cad/phase3_chassis/](cad/phase3_chassis/README.md) · [cad/modules/](cad/modules/README.md) | `[ENV / Track 2 / 3 / 6-CAD]` 외곽 더미 엔벨로프, 3-DOF 다리·수직 지그, 몸통(`1515`·`ModPort-B`·`Cam-B`), 상판 로봇팔 CAD & 각 트랙 `cadpilot/` |
@@ -229,7 +229,7 @@ Noah/
 | Phase | 핵심 목표 | 현재 상태 |
 | :---: | :--- | :---: |
 | **Phase 0** | 체급(`≤ 5.75 kg`, 공칭 `5.595 kg`) · `contracts/` 4종 ICD · BOM · 개발환경 가이드(`0A~0C`) | **완료 (`v2.4.0`)** |
-| **Phase 1A** | `Ø54 mm` 4층 FOC 드라이버 PCB (`Board1 v1.0`, DRC `0건`, JLCPCB 패키지) | **완료** |
+| **Phase 1A** | `Ø66 mm` 4층 FOC 드라이버 PCB (`Board1 v1.1`, DRC `0건`, JLCPCB 패키지) | **완료 (`v1.1`)** |
 | **Phase 1B** | `7.0:1` 전위 헤링본 QDD 기구 레퍼런스 · 기어 스크립트 · `CadLearning` 4모듈(`1b1~1b4`) | **가이드·레시피 완료 / 출력 대기** |
 | **Phase 1C** | `ESP32-S3` SimpleFOC + MIT-CAN 스타터 키트 · `1C-0` 패치 · `1C-0~7` 가이드 | **인프라·가이드 완료 / 실물 대기** |
 | **Phase 2 ~ 6** | 3-DOF 다리/지그 · 12-DOF 본체/`pdb_estop_3` · MuJoCo/RL · 비전 · `Noah-Arm` · `CadLearning` 10모듈(`env1`, `2a`, `3b`, `6a`) | **가이드·14모듈 레시피·19종 ICD 테스트 완료** |
@@ -243,7 +243,7 @@ Noah/
 | **섀시 / 기구 치수** | `COTS-A` `4× 200 mm` `1515` 케이지 · 고관절 `408×140 mm`(`Hip_AA ±204, ±70`) · 스탠스 `218 mm`(보행 트림 `190 mm`) · 전폭 `346 mm` · 기구학적 서기 높이 **`226.3 mm` (`Knee=-90°`) / `262.1 mm` (`-70°`)** |
 | **QDD 액추에이터 (`Act-B`)** | 후방 샤프트 `5010 360KV` + **`7.0:1` 전위 헤링본 1단 유성**(`12/30/72`, $m_t=0.90\text{ mm}, \beta=22^\circ, x_{n,s}=+0.28$, `Z=+37.5` 2분할 링, 벨 직결 `Sun 12T`, `MR105ZZ ×2`, 동심 **`6810-2RS` (`50×65×7`)**), **`Ø85×50 mm`**(`Z_max=+52.0 mm` 파일럿), `≤ 275 g` (`~268 g`), 연속/피크 **`1.54 / 3.85 Nm`**, 반사관성 `0.00137 kg·m²` |
 | **어깨·정강이 (`Core-A`/`Calf-2`)** | `[Hip \| 28 mm 코어 \| Knee]` 동축 + `Core-A` 일체형 크라운(`d1=39.0 mm`) + `6808-2RS` 외측 허브 + **`HTD-3M 405-3M`**(`20T:30T`, `10.5:1`, 연속/피크 **`2.19 / 5.49 Nm`**, 반사관성 `0.00309 kg·m²`) + **`Calf-2`**(`L1=L2=160 mm`, `+22 mm` 도그렉 + `Ø14×12×100` 카본 직관) + **`Foot-A`**(`R=14 mm` `TPU 95A`) |
-| **드라이버 PCB / 안전 한계** | `Ø54.0 mm` 4층 `Board1 v1.0`: `ESP32-S3-WROOM-1-N8` + `DRV8323RSRGZR` (`0x0243`, `ENC_CS=GPIO21`) + `AON6262E ×6` + `5 mΩ ×3` + `MT6701CT-ACD-R` + `SN65HVD230DR` · **`VBUS < 6 V` 아밍 차단, `200 ms` CAN 워치독, `75~90 °C` 열 디레이팅** |
+| **드라이버 PCB / 안전 한계** | `Ø66.0 mm` 4층 `Board1 v1.1`: `ESP32-S3-WROOM-1-N8` + `DRV8323RSRGZR` (`0x0243`, `ENC_CS=GPIO21`) + `AON6262E ×6` + `5 mΩ ×3` + `MT6701CT-ACD-R` + `SN65HVD230DR` + `PESD1CAN,215` + 직각 `XT30PW` · **`VBUS < 6 V` 아밍 차단, `200 ms` CAN 워치독, `75~90 °C` 열 디레이팅** |
 | **온보드 연산 / CAN** | **Raspberry Pi 5** 90° 횡배치 (`Jetson Orin Nano` 무개조 호환, **ROS 2 Jazzy `ros2_control`**) + **`4+1` 채널 `1 Mbps` CAN** (`can0~can3` 다리 `1 kHz` + `can4` 상판 확장) |
 | **전원 / 안전 배전** | `P1-Int-B` `-12 mm` 유니버설 드롭 벨리(`Z_bot=-57.5 mm`, `±32 mm` 배터리 레일 `44.6%` 모멘트 상쇄) + `45 A` 퓨즈 + **E-Stop 연동 `> 28.5 V` 브레이크 초퍼(`VBUS < 30.5 V`)** + 듀얼 `5V` 벅 |
 | **상판 `Noah-ModPort-B`** | `mount_top_front (+30, 0, +52 mm)` `80×80 mm` 도킹면 (`40×40 mm M4 ≤ 6 mm`, `2× Ø5 H7` 핀) + 후방 `E-Stop`·`AUX_XT30` Cold-Swap(`24V 15A`)·`AUX_USB` + 전방 `150 mm` `Cam-B` 붐(`+270, 0, +18 mm`) |

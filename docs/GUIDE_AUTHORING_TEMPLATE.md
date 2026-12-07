@@ -126,7 +126,7 @@
 새 가이드를 작성하거나 수정한 뒤 `srain0626/Noah`에 PR을 올리기 전에 아래 5가지를 반드시 확인하세요.
 
 1. **단일 기준선 정합성 (`contracts/system_params.yaml`)**: 질량, 치수, 기어비, 전류/전압 한계, CAN ID, 관절명/부호, `ModPort` 좌표가 `v2.4.0`과 100% 일치하는가?
-2. **안전 불변식 보존**: `Board1 v1.0` 실물 핀맵(`ENC_CS=21`, `STAT_LED=14`), `DRV8323RS` `VREF_DIV=1` (`0x0243`), `XT30APB(2+2)` 핀배열, `> 28.5 V` 회생 클램프(`VBUS < 30.5 V`), `AUX_XT30` Cold-Swap 및 `AUX_USB ≤ 500 mA` 전력 분리 원칙을 위반하거나 생략하지 않았는가?
+2. **안전 불변식 보존**: `Board1 v1.1` 실물 핀맵(`ENC_CS=21`, `STAT_LED=14`), `DRV8323RS` `VREF_DIV=1` (`0x0243`), `XT30(2+2)` 핀배열(`Board1 v1.1 XT30PW` vs `PDB XT30APB`), `> 28.5 V` 회생 클램프(`VBUS < 30.5 V`), `AUX_XT30` Cold-Swap 및 `AUX_USB ≤ 500 mA` 전력 분리 원칙을 위반하거나 생략하지 않았는가?
 3. **죽은 링크 0건**: 아직 작성되지 않은 향후 가이드는 `[이름](파일.md)` 링크 대신 인라인 코드 `` `파일.md` *(작성 예정)* ``로 적었는가?
 4. **스타터 키트 미침범**: `firmware/actuator_esp32s3/include/core/*.h` 및 `software/leg_controller/*.py`의 빈칸을 수정하지 않았는가?
 5. **업스트림 PR 규칙 준수 ([../AGENTS.md](../AGENTS.md) §2)**: 제작 레포나 포크에서 작성한 공용 가이드·트러블슈팅도 개인 답안·개체별 캘리브레이션을 제외하고 `srain0626/Noah` `main`에 PR로 제출할 준비가 되었는가?

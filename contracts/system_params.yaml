@@ -84,6 +84,14 @@ actuator_qdd:
     output_bolts: "6x_M3_phase_offset_30deg"
     output_pilot_boss_diameter: 20.0
     output_pilot_boss_height: 2.0
+  pcb_driver:
+    revision: "Board1_v1.1"
+    outer_diameter_mm: 66.0
+    thickness_mm: 1.6
+    mounting_holes_xy_mm: [23.0, 14.0]
+    cover_mount_rotation_deg_ccw: 30.0
+    power_can_connector: "XT30PW(2+2)-M.G.B_C19268030"
+    can_esd_diode: "PESD1CAN_215_C15771"
   inertia_estimate_kg_m2:
     rotor_plus_sun_inertia: 0.000028
     reflected_armature_hip_7_0: 0.00137   # J_rotor * 7.0^2

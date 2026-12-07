@@ -57,13 +57,15 @@ git merge main
 
 ## 4. 절대 불변 안전 및 인터페이스 규격 (Non-Negotiable Invariants)
 
-1. **`Board1 v1.0` 실물 핀맵 (`ESP32-S3-WROOM-1-N8`)**:
+1. **`Board1 v1.1` (`Ø66.0 mm`) 실물 핀맵 (`ESP32-S3-WROOM-1-N8`, `v1.0`과 100% 호환)**:
    * `ADC1` 전류/전압/온도: `SOA=GPIO1`, `SOB=GPIO2`, `SOC=GPIO4`, `VBUS_SENSE=GPIO5`, `NTC_TEMP=GPIO6`
    * `6-PWM`: `INHA=7, INLA=8, INHB=9, INLB=10, INHC=11, INLC=15`
    * `DRV8323RS SPI3`: `MOSI=38, MISO=39, SCLK=40, CS=41, EN=42, nFAULT=16`
    * `MT6701 SPI2`: `CLK=12, MISO=13, ENC_CS=21` *(초안 14에서 실물 21로 확정)*
    * `CAN / USB / 기타`: `CAN_TX=17, CAN_RX=18`, `USB_D-=19, USB_D+=20`, `STAT_LED=14`, `BOOT=0`
-2. **`CN1, CN2` (`XT30APB(2+2)-M`)**: `Pad 1 = CAN_H`, `Pad 2 = CAN_L`, `Pad 3 = GND (-)`, `Pad 4 = VM (+)`
+2. **`CN1, CN2` (`XT30PW(2+2)-M.G.B`, `C19268030` — 직각 ㄱ자형) & CAN ESD (`D4`)**:
+   * `Board1 v1.1` PCB 패드 배열: **`Pad 1 (Ø1.90 mm) = VM (+)`**, **`Pad 2 (Ø1.90 mm) = GND (-)`**, **`Pad 3 (Ø0.914 mm) = CAN_H`**, **`Pad 4 (Ø0.914 mm) = CAN_L`** *(물리적으로 기존 `XT30(2+2)-F` 키잉 플러그와 결합하며, `v1.0`/PDB `XT30APB(2+2)` [`1=CAN_H, 2=CAN_L, 3=GND, 4=VM`]과 패드 번호 순서만 반대)*
+   * CAN 버스 보호: `D4 PESD1CAN,215` (`C15771`, SOT-23) 양방향 ESD 다이오드 내장 (`Pin 1=CAN_H, Pin 2=CAN_L, Pin 3=GND`).
 3. **`DRV8323RS` CSA 설정**: Register `0x06` Bit 9 (`VREF_DIV = 1`)를 항상 유지해 `VREF/2 = 1.65 V` 양방향 센싱 보장 (`0x0243` / `0x0283`).
 4. **고전압·모터·배전 안전**: `VBUS < 6 V` 아밍 차단, `200 ms` CAN 워치독, `75~90 °C` 열 디레이팅, `24V` 외부 `100~220 µF` 분산 전해캡, 전류 제한 PSU 조건, 그리고 본체 E-Stop 차단 시 회생 과전압 클램프(`> 28.5 V` 브레이크 초퍼, `VBUS < 30.5 V`) 및 상판 `AUX_XT30` Cold-Swap 원칙을 우회하지 않습니다. ([SECURITY.md](SECURITY.md), [contracts/icd_electrical_can.md](contracts/icd_electrical_can.md) 참고)
 

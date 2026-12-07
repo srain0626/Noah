@@ -2,7 +2,7 @@
 
 * **담당 트랙**: `Track 1B` (단독 소유)
 * **참조 경계 계약**: [../../contracts/icd_mechanical.md](../../contracts/icd_mechanical.md) (`§1 ICD-ACT-1B`), [../../docs/HARDWARE_1A_ACTUATOR_PCB.md](../../docs/HARDWARE_1A_ACTUATOR_PCB.md)
-* **입력 참조 파일**: `Board1 v1.0` 3D 모델 (`hardware/jlcpcb/Noah_QDD_FOC_v1.0.obj`), 후방 샤프트형 `5010 360KV` 실측 치수
+* **입력 참조 파일**: `Board1 v1.1` 3D 모델 (`hardware/jlcpcb/Noah_QDD_FOC_v1.1.obj`, 로컬 내보내기), 후방 샤프트형 `5010 360KV` 실측 치수
 * **Tier 1 상세 설계 레퍼런스**: [../../docs/MECHANICAL_1B_ACTUATOR.md](../../docs/MECHANICAL_1B_ACTUATOR.md)
 * **단계별 구현 가이드 (레고 설명서)**: [guides/README.md](guides/README.md)
 * **초보자용 인터랙티브 오버레이 레시피 (`CadPilot Overlay`)**: [cadpilot/README.md](cadpilot/README.md) (`1B-1` ~ `1B-4` 모듈별 8스텝 + `[시범]` 스크립트)
