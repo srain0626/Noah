@@ -139,6 +139,37 @@ def _offset_yz(root, x_cm):
     pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(x_cm))
     return root.constructionPlanes.add(pi)
 
+def _pt(sk, wx, wy, wz):
+    return sk.modelToSketchSpace(adsk.core.Point3D.create(wx, wy, wz))
+
+def _plane_at_x(root, x_cm):
+    if abs(x_cm) <= 1e-6:
+        return root.yZConstructionPlane
+    n = root.yZConstructionPlane.geometry.normal
+    sign = 1.0 if n.x >= 0 else -1.0
+    pi = root.constructionPlanes.createInput()
+    pi.setByOffset(root.yZConstructionPlane, adsk.core.ValueInput.createByReal(sign * x_cm))
+    return root.constructionPlanes.add(pi)
+
+def _plane_at_y(root, y_cm):
+    if abs(y_cm) <= 1e-6:
+        return root.xZConstructionPlane
+    n = root.xZConstructionPlane.geometry.normal
+    sign = 1.0 if n.y >= 0 else -1.0
+    pi = root.constructionPlanes.createInput()
+    pi.setByOffset(root.xZConstructionPlane, adsk.core.ValueInput.createByReal(sign * y_cm))
+    return root.constructionPlanes.add(pi)
+
+def _extrude_dir(root, sk, prof_or_coll, dist_cm, world_dir, op, body=None):
+    n = sk.xDirection.crossProduct(sk.yDirection)
+    dot = n.x * world_dir[0] + n.y * world_dir[1] + n.z * world_dir[2]
+    signed_dist = dist_cm if dot >= 0 else -dist_cm
+    ei = root.features.extrudeFeatures.createInput(prof_or_coll, op)
+    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(signed_dist))
+    if body is not None and op != adsk.fusion.FeatureOperations.NewBodyFeatureOperation:
+        ei.participantBodies = [body]
+    return root.features.extrudeFeatures.add(ei)
+
 def _box_body(root, cx, cy, z_cm, w_cm, d_cm, h_cm, name=None, op=adsk.fusion.FeatureOperations.NewBodyFeatureOperation, body=None):
     pl = _offset_plane(root, z_cm) if abs(z_cm) > 1e-6 else root.xYConstructionPlane
     sk = root.sketches.add(pl)

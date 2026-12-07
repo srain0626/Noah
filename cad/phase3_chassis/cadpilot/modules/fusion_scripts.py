@@ -100,19 +100,28 @@ def run(_context: str):
     + """
 def run(_context: str):
     app, _d, root = _init()
-    for tag, sx, d in (('Front', 10.4, -0.25), ('Rear', -10.4, 0.25)):
+    for tag, sx, wdir in (('Front', 10.4, (-1, 0, 0)), ('Rear', -10.4, (1, 0, 0))):
         b = _find_body(root, f'Bulkhead_{tag}')
-        pl = _offset_yz(root, sx)
+        pl = _plane_at_x(root, sx)
         sk = root.sketches.add(pl)
         for sy in (-7.0, 7.0):
-            sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sy, 0.0, 0), 4.27)
+            sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, sx, sy, 0.0), 4.27)
         coll = adsk.core.ObjectCollection.create()
         for p in sk.profiles:
             coll.add(p)
-        ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)
-        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(d))
-        ei.participantBodies = [b]
-        root.features.extrudeFeatures.add(ei)
+        _extrude_dir(root, sk, coll, 0.25, wdir, adsk.fusion.FeatureOperations.CutFeatureOperation, b)
+        sk2 = root.sketches.add(pl)
+        for sy in (-7.0, 7.0):
+            for k in range(6):
+                ang = math.radians(60 * k)
+                sk2.sketchCurves.sketchCircles.addByCenterRadius(
+                    _pt(sk2, sx, sy + 3.8 * math.sin(ang), 3.8 * math.cos(ang)),
+                    0.17,
+                )
+        coll2 = adsk.core.ObjectCollection.create()
+        for p in sk2.profiles:
+            coll2.add(p)
+        _extrude_dir(root, sk2, coll2, 0.8, wdir, adsk.fusion.FeatureOperations.CutFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,
@@ -129,16 +138,13 @@ def run(_context: str):
     + """
 def run(_context: str):
     app, _d, root = _init()
-    for tag, sx in (('FL', 20.4), ('RL', -20.4)):
+    for tag, sx, face_x, wdir in (('FL', 20.4, 22.4, (-1, 0, 0)), ('RL', -20.4, -22.4, (1, 0, 0))):
         b = _box_body(root, sx, 7.0, -4.5, 4.0, 8.8, 9.0, f'Hip_Cradle_{tag}')
-        pl = _offset_yz(root, sx + 2.0)
+        pl = _plane_at_x(root, face_x)
         sk = root.sketches.add(pl)
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(7.0, 0.0, 0), 2.6075)
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(7.0, 0.0, 0), 2.35)
-        ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)
-        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.72))
-        ei.participantBodies = [b]
-        root.features.extrudeFeatures.add(ei)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, face_x, 7.0, 0.0), 2.6075)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, face_x, 7.0, 0.0), 2.35)
+        _extrude_dir(root, sk, _ring_profile(sk), 0.72, wdir, adsk.fusion.FeatureOperations.CutFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,
@@ -147,7 +153,7 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     b = _find_body(root, 'Bulkhead_Front')
-    _box_body(root, 9.4, 0.0, -4.5, 0.4, 10.0, 9.0, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)
+    _box_body(root, 9.45, 0.0, -4.5, 0.5, 10.0, 9.0, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,

@@ -98,8 +98,10 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     b = _box_body(root, 7.0, 0.0, 7.0, 14.0, 2.4, 2.0, 'Upper_Arm_Link')
-    _cyl_body(root, 7.0, 0.0, 7.0, 1.1, 2.0, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)
-    _cut_circles(root, b, 9.0, [(7.0, 0.0, 0.8075)], -2.0)
+    pl = _plane_at_x(root, 14.0)
+    sk = root.sketches.add(pl)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, 14.0, 0.0, 8.0), 0.8075)
+    _extrude_dir(root, sk, sk.profiles.item(0), 3.5, (-1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.fit()
 """,
@@ -109,7 +111,10 @@ def run(_context: str):
     app, _d, root = _init()
     b = _box_body(root, 19.0, 0.0, 9.5, 12.0, 2.0, 1.8, 'Forearm_Link')
     _cyl_body(root, 14.0, 0.0, 9.5, 4.25, 1.2, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)
-    _cut_circles(root, b, 11.3, [(19.0, 0.0, 0.7075)], -1.8)
+    pl = _plane_at_x(root, 25.0)
+    sk = root.sketches.add(pl)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(_pt(sk, 25.0, 0.0, 10.4), 0.7075)
+    _extrude_dir(root, sk, sk.profiles.item(0), 3.5, (-1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,
@@ -156,17 +161,14 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     b = _find_body(root, 'Base_Power_Tray')
-    pl = _offset_yz(root, -4.0)
+    pl = _plane_at_x(root, -4.0)
     sk = root.sketches.add(pl)
-    sk.sketchCurves.sketchLines.addCenterPointRectangle(adsk.core.Point3D.create(-2.0, 1.2, 0), adsk.core.Point3D.create(-1.2, 1.7, 0))
-    sk.sketchCurves.sketchLines.addCenterPointRectangle(adsk.core.Point3D.create(2.0, 1.2, 0), adsk.core.Point3D.create(2.7, 1.6, 0))
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(_pt(sk, -4.0, -2.8, 0.85), _pt(sk, -4.0, -1.2, 1.85))
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(_pt(sk, -4.0, 1.3, 0.95), _pt(sk, -4.0, 2.7, 1.75))
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
-    ei = root.features.extrudeFeatures.createInput(coll, adsk.fusion.FeatureOperations.CutFeatureOperation)
-    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.4))
-    ei.participantBodies = [b]
-    root.features.extrudeFeatures.add(ei)
+    _extrude_dir(root, sk, coll, 0.4, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, b)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,
@@ -184,10 +186,10 @@ def run(_context: str):
 def run(_context: str):
     app, _d, root = _init()
     b = _find_body(root, 'Base_Power_Tray')
-    for cy in (-1.5, 1.5):
+    for cy in (-2.2, -0.8, 0.8, 2.2):
         for dx in (-1.8, 1.8):
             _cyl_body(root, 0.8 + dx, cy, 0.3, 0.35, 0.5, None, adsk.fusion.FeatureOperations.JoinFeatureOperation, b)
-    pts = [(0.8 + dx, cy, 0.16) for cy in (-1.5, 1.5) for dx in (-1.8, 1.8)]
+    pts = [(0.8 + dx, cy, 0.16) for cy in (-2.2, -0.8, 0.8, 2.2) for dx in (-1.8, 1.8)]
     _cut_circles(root, b, 0.8, pts, -0.5)
     if app.activeViewport:
         app.activeViewport.refresh()
@@ -299,6 +301,23 @@ def run(_context: str):
     app, _d, root = _init()
     b = _find_body(root, 'Desk_Clamp_Jig')
     _cut_circles(root, b, -4.5, [(11.5, 0.0, 0.425)], 1.2)
+    pl = _offset_plane(root, -3.3)
+    sk = root.sketches.add(pl)
+    r_hex = 0.665 / math.cos(math.radians(30))
+    v = [
+        adsk.core.Point3D.create(
+            11.5 + r_hex * math.cos(math.radians(60 * i)),
+            r_hex * math.sin(math.radians(60 * i)),
+            0,
+        )
+        for i in range(6)
+    ]
+    for i in range(6):
+        sk.sketchCurves.sketchLines.addByTwoPoints(v[i], v[(i + 1) % 6])
+    ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
+    ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.68))
+    ei.participantBodies = [b]
+    root.features.extrudeFeatures.add(ei)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,

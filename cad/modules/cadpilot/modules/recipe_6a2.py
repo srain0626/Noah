@@ -126,7 +126,7 @@ def build_recipe() -> dict:
                 make_op(
                     title="7.4V / 12V 벅 컨버터 8× 스탠드오프",
                     tool="원 + 돌출(접합 → 잘라내기)",
-                    tool_path="Z=3 (8±18, ±15) 8× Ø7(+5 접합) → Ø3.2(-5 컷)",
+                    tool_path="Z=3 (8±18, ±8/±22) 8× Ø7(+5 접합) → Ø3.2(-5 컷)",
                     plane_or_face="트레이 내부 바닥 (Z = 3.0 mm)",
                     shortcut="C → E",
                     operation_mode="접합 → 잘라내기",

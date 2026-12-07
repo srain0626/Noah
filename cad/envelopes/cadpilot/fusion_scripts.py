@@ -68,26 +68,20 @@ def run(_context: str):
     app, _d, root = _init()
     body = _find_body(root, 'Actuator_QDD_Env')
     for sx in (-1.0, 1.0):
-        pl = _offset_yz(root, sx * 4.25)
+        pl = _plane_at_x(root, sx * 4.25)
         sk = root.sketches.add(pl)
-        sk.sketchCurves.sketchLines.addCenterPointRectangle(
-            adsk.core.Point3D.create(0.0, 0.675, 0),
-            adsk.core.Point3D.create(0.7, 1.15, 0),
+        sk.sketchCurves.sketchLines.addTwoPointRectangle(
+            _pt(sk, sx * 4.25, -0.7, 0.20),
+            _pt(sk, sx * 4.25, 0.7, 1.15),
         )
-        ei = root.features.extrudeFeatures.createInput(sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
-        ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-sx * 0.45))
-        ei.participantBodies = [body]
-        root.features.extrudeFeatures.add(ei)
-    pl_usb = _offset_yz(root, -4.25)
+        _extrude_dir(root, sk, sk.profiles.item(0), 0.45, (-sx, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, body)
+    pl_usb = _plane_at_x(root, -4.25)
     sk_u = root.sketches.add(pl_usb)
-    sk_u.sketchCurves.sketchLines.addCenterPointRectangle(
-        adsk.core.Point3D.create(0.5, 0.65, 0),
-        adsk.core.Point3D.create(1.1, 1.0, 0),
+    sk_u.sketchCurves.sketchLines.addTwoPointRectangle(
+        _pt(sk_u, -4.25, -0.1308, 0.30),
+        _pt(sk_u, -4.25, 1.0692, 1.00),
     )
-    eu = root.features.extrudeFeatures.createInput(sk_u.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation)
-    eu.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.5))
-    eu.participantBodies = [body]
-    root.features.extrudeFeatures.add(eu)
+    _extrude_dir(root, sk_u, sk_u.profiles.item(0), 0.50, (1, 0, 0), adsk.fusion.FeatureOperations.CutFeatureOperation, body)
     if app.activeViewport:
         app.activeViewport.refresh()
 """,
