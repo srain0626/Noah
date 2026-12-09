@@ -45,8 +45,8 @@ python cad/cadpilot/build_all_recipes.py --setup --install-addin
 | **1B** | `1b2` | [noah-1b2-herringbone-gears.json](../phase1b_actuator/cadpilot/noah-1b2-herringbone-gears.json) | 초중급 · 20분 | `12T/30T/72T` (`7.0:1`) 전위 헤링본 치형 & 2분할 링기어 |
 | **1B** | `1b3` | [noah-1b3-carrier-hub.json](../phase1b_actuator/cadpilot/noah-1b3-carrier-hub.json) | 초중급 · 22분 | 양단 지지 유성 캐리어(`PCD Ø38.24`) + `6810-2RS` 출력 허브 (`30°+60°k`) |
 | **1B** | `1b4` | [noah-1b4-pcb-cover-assembly.json](../phase1b_actuator/cadpilot/noah-1b4-pcb-cover-assembly.json) | 입문 · 20분 | `Board1 v1.1` (`Ø66`) 후방 커버(`XT30PW`/`USB-C`) + 스테이터 하우징 & `0.8 mm` 에어갭 |
-| **2A** | `2a1` | [noah-2a1-hip-and-links.json](../phase2_leg_jig/cadpilot/noah-2a1-hip-and-links.json) | 초중급 · 22분 | `Core-A` 어깨(`d1=39`), `Shape-2` 허벅지(`L1=160`), `Calf-2` 도그렉(`L2=160`) |
-| **2A** | `2a2` | [noah-2a2-knee-belt-stops.json](../phase2_leg_jig/cadpilot/noah-2a2-knee-belt-stops.json) | 초중급 · 20분 | 알루미늄 `20T:30T`(`10.5:1`), `405-3M` 벨트, `e=6 mm` 텐셔너, `Foot-A`, 하드스톱 |
+| **2A** | `2a1` | [noah-2a1-hip-and-links.json](../phase2_leg_jig/cadpilot/noah-2a1-hip-and-links.json) | 초중급 · 22분 | `Core-A` 어깨(`d1=39`), `Shape-2` 허벅지(`L1=160`), `Calf-2 Aero` 유선형 카본 코어 정강이(`L2=160`) |
+| **2A** | `2a2` | [noah-2a2-knee-belt-stops.json](../phase2_leg_jig/cadpilot/noah-2a2-knee-belt-stops.json) | 초중급 · 20분 | 알루미늄 `20T:30T`(`10.5:1`), `405-3M` 벨트, `F688ZZ` 스윙 암 텐셔너(`e=6 mm`), `13`러그 `Foot-A`, 하드스톱 |
 | **2A** | `2a3` | [noah-2a3-vertical-jig.json](../phase2_leg_jig/cadpilot/noah-2a3-vertical-jig.json) | 입문 · 18분 | `2020 (600 mm)` + `MGN12H (500 mm)` + `92×92` 어댑터 (`10 cm` 낙하 지그) |
 | **3B** | `3b1` | [noah-3b1-chassis-bulkheads.json](../phase3_chassis/cadpilot/noah-3b1-chassis-bulkheads.json) | 초중급 · 22분 | `4× 200 mm 1515` 케이지, `8 mm PA6-CF` 전단 격벽, `(±204,±70)` 외장 `Hip_AA` |
 | **3B** | `3b2` | [noah-3b2-battery-avionics.json](../phase3_chassis/cadpilot/noah-3b2-battery-avionics.json) | 입문 · 20분 | `-12 mm` 드롭 벨리(`±32 mm` 배터리 레일 `44.6%` 상쇄), `RPi 5` / `PDB` / `IMU` |

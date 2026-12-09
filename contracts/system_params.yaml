@@ -29,8 +29,8 @@ geometry_m:
   stance_width_walk_trim: 0.190       # Effective lateral lever d_eff = 0.025 m
   total_width_outer: 0.346            # W_total = 346.0 mm (Act-B 50mm + Core-A 28mm)
   thigh_length_l1: 0.160
-  calf_length_l2: 0.160               # Calf-2: 46mm PA6-CF dogleg fork (+22mm) + OD14x12x100mm 3K CF tube
-  foot_sphere_radius: 0.014           # Foot-A: quick-swap spherical TPU 95A pad radius
+  calf_length_l2: 0.160               # Calf-2 Aero: curved PA6-CF aero shell (3 truss pockets) + internal OD14x12x100mm 3K CF core + ankle cradle
+  foot_sphere_radius: 0.014           # Foot-A: quick-swap 13-lug tire-tread TPU 95A pad (R_out=14.0mm, R_root=12.2mm, W=24mm; equiv sphere R=14mm)
   stand_height_nominal_kinematic: 0.2263  # Knee = -90 deg (foot bottom -0.2403 m, P1-Int-B gnd clr 0.1828 m)
   stand_height_high_kinematic: 0.2621     # Knee = -70 deg (foot bottom -0.2761 m, P1-Int-B gnd clr 0.2186 m)
   battery_slide_rail_travel: 0.032    # +-32 mm fore/aft trim (44.6% static arm moment offset)
