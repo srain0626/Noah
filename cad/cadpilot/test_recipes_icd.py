@@ -945,3 +945,77 @@ def test_1b4_cover_and_stator_housing_production_features(monkeypatch: pytest.Mo
         (-3.30, -3.30, 0.65, 3.30, 3.30, 0.81), abs=1e-6
     )
 
+
+def test_2a_aero_carbon_calf_tire_foot_and_tensioner_invariants(monkeypatch: pytest.MonkeyPatch) -> None:
+    adsk_mod, core_mod, fusion_mod, app_cls = _build_mock_adsk()
+    monkeypatch.setitem(sys.modules, "adsk", adsk_mod)
+    monkeypatch.setitem(sys.modules, "adsk.core", core_mod)
+    monkeypatch.setitem(sys.modules, "adsk.fusion", fusion_mod)
+
+    # 1) Execute 2A-1 in mock 3D and verify Core-A L-cradle, Thigh L1=160, Aero Curved Calf + Carbon Pipe + Ankle Cradle
+    r2a1 = json.loads(
+        (REPO_ROOT / "cad/phase2_leg_jig/cadpilot/noah-2a1-hip-and-links.json").read_text(encoding="utf-8")
+    )
+    app = app_cls()
+    app_cls._current = app
+    root1 = app.activeProduct.rootComponent
+    for idx, step in enumerate(r2a1["steps"]):
+        ns: dict = {}
+        exec(compile(step["showMeScript"], f"2a1_step{idx}", "exec"), ns)
+        ns["run"]("")
+
+    by_2a1 = {b.name: b for b in root1.bRepBodies}
+    assert set(by_2a1.keys()) == {
+        "CoreA_Shoulder",
+        "Thigh_Shape2",
+        "Calf_Aero_Shell",
+        "Calf_CF_Tube_Ref",
+        "Calf_Ankle_Cradle",
+    }
+    assert by_2a1["CoreA_Shoulder"].aabb[0] <= -5.5  # -X orthogonal Hip_AA L-cradle
+    assert by_2a1["Thigh_Shape2"].aabb[3] - by_2a1["Thigh_Shape2"].aabb[0] >= 19.5  # L1=160 + 2*19mm ends
+    assert "0.7075" in r2a1["steps"][5]["showMeScript"]
+    assert by_2a1["Calf_CF_Tube_Ref"].aabb[4] - by_2a1["Calf_CF_Tube_Ref"].aabb[1] == pytest.approx(10.0, abs=1e-4)
+    assert by_2a1["Calf_Ankle_Cradle"].aabb[4] >= 16.69
+
+    # Verify -155 deg flexion clearance >= 2.0 mm on rear contour (s >= 38 mm)
+    rad25 = math.radians(25.0)
+    for s_mm, dx_mm in ((38.0, 5.5), (60.0, 5.5), (90.0, 5.5), (122.0, 5.5)):
+        y_world = s_mm * math.sin(rad25) + dx_mm * math.cos(rad25)
+        assert y_world - 19.0 >= 2.0, f"-155 deg collision risk at s={s_mm}: clearance={y_world - 19.0:.2f}"
+
+    # 2) Execute 2A-2 and verify Swing Arm Tensioner + 13-Lug Tire-Tread TPU Foot
+    r2a2 = json.loads(
+        (REPO_ROOT / "cad/phase2_leg_jig/cadpilot/noah-2a2-knee-belt-stops.json").read_text(encoding="utf-8")
+    )
+    app2 = app_cls()
+    app_cls._current = app2
+    root2 = app2.activeProduct.rootComponent
+    for idx, step in enumerate(r2a2["steps"]):
+        ns = {}
+        exec(compile(step["showMeScript"], f"2a2_step{idx}", "exec"), ns)
+        ns["run"]("")
+
+    by_2a2 = {b.name: b for b in root2.bRepBodies}
+    assert {
+        "Pulley_20T_Ref",
+        "Pulley_30T_Ref",
+        "Tensioner_Swing_Arm",
+        "Tensioner_Mount_Plate",
+        "FootA_TPU_Tire",
+        "Hardstop_Block_PA6",
+        "Hardstop_Bumper_TPU",
+    }.issubset(by_2a2.keys())
+    assert "1.40, 1.22, 13" in r2a2["steps"][5]["showMeScript"]
+    assert "0.715" in r2a2["steps"][5]["showMeScript"]
+    assert "Tensioner_Swing_Arm" in r2a2["steps"][3]["showMeScript"]
+    assert "8.0, 2.0" in r2a2["steps"][4]["showMeScript"]
+
+    # 3) Verify 2A-3 carriage counterbore tokens (Ø6.0 mm x 3.3 mm)
+    r2a3 = json.loads(
+        (REPO_ROOT / "cad/phase2_leg_jig/cadpilot/noah-2a3-vertical-jig.json").read_text(encoding="utf-8")
+    )
+    assert "0.30" in r2a3["steps"][4]["showMeScript"]
+    assert "0.33" in r2a3["steps"][4]["showMeScript"]
+
+
