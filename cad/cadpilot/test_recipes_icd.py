@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import types
 
@@ -21,7 +23,12 @@ from cad.cadpilot.build_all_recipes import (  # noqa: E402
     TRACK_MODULES,
     _resolve_default_cadlearning_dir,
 )
-from cad.cadpilot.common import LEGACY_V23_PATTERNS, validate_recipe  # noqa: E402
+from cad.cadpilot.common import (  # noqa: E402
+    CANONICAL_OPERATION_MODES,
+    CANONICAL_PARAM_LABELS,
+    LEGACY_V23_PATTERNS,
+    validate_recipe,
+)
 
 ALL_RECIPES = [
     (track, mid, path)
@@ -1017,5 +1024,49 @@ def test_2a_aero_carbon_calf_tire_foot_and_tensioner_invariants(monkeypatch: pyt
     )
     assert "0.30" in r2a3["steps"][4]["showMeScript"]
     assert "0.33" in r2a3["steps"][4]["showMeScript"]
+
+
+def test_all_14_recipes_pass_cgsp11_and_cdgp10_protocol() -> None:
+    for _, _, path in ALL_RECIPES:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        assert len(data["steps"]) == 8, f"{path.name}: expected 8 steps"
+        for step in data["steps"]:
+            note = step.get("verifyCheckNote", "")
+            assert isinstance(note, str) and 10 <= len(note.strip()) <= 120, (
+                f"{path.name}:{step['id']} verifyCheckNote invalid: {note!r}"
+            )
+            for tv in step.get("targetValues", []):
+                base_label = re.sub(r"\s+\d+$", "", tv["label"])
+                assert base_label in CANONICAL_PARAM_LABELS, (
+                    f"{path.name}:{step['id']} non-canonical targetValues label {tv['label']!r}"
+                )
+            for op_idx, op in enumerate(step.get("operations", [])):
+                assert op.get("order") == op_idx + 1, (
+                    f"{path.name}:{step['id']} op order={op.get('order')} != {op_idx + 1}"
+                )
+                assert op.get("operationMode") in CANONICAL_OPERATION_MODES, (
+                    f"{path.name}:{step['id']} non-canonical operationMode {op.get('operationMode')!r}"
+                )
+                for p in op.get("params", []):
+                    base_p_label = re.sub(r"\s+\d+$", "", p["label"])
+                    assert base_p_label in CANONICAL_PARAM_LABELS, (
+                        f"{path.name}:{step['id']} non-canonical param label {p['label']!r}"
+                    )
+
+    validator_candidates = [
+        EMBEDDED_CADLEARNING_DIR / "scripts/validate-guide.mjs",
+        REPO_ROOT.parent / "CadLearning/scripts/validate-guide.mjs",
+    ]
+    validator_js = next((p for p in validator_candidates if p.exists()), None)
+    if validator_js is not None and shutil.which("node") is not None:
+        proc = subprocess.run(
+            ["node", str(validator_js), *[str(p) for _, _, p in ALL_RECIPES]],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        assert proc.returncode == 0, f"validate-guide.mjs failed:\n{proc.stdout}\n{proc.stderr}"
+        assert "errors=0" in proc.stdout, f"Unexpected validator output:\n{proc.stdout}"
 
 

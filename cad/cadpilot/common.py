@@ -56,6 +56,124 @@ LEGACY_V23_PATTERNS = (
     "+60, 0, +52",
 )
 
+CANONICAL_OPERATION_MODES = (
+    "문서 설정",
+    "기준 평면",
+    "스케치",
+    "새 본체",
+    "접합",
+    "양면 접합",
+    "잘라내기",
+    "교차",
+    "피처 패턴",
+    "이동/사본",
+    "목깎기/모따기",
+    "쉘",
+    "구성요소/고정",
+    "회전 접합",
+    "강체 접합",
+    "동작 링크",
+    "구동 확인",
+)
+
+CANONICAL_PARAM_LABELS = (
+    "문서 유형",
+    "기준 평면",
+    "기준 위치",
+    "구성선 기준",
+    "외곽 치수",
+    "단면 치수",
+    "원 지름",
+    "외경 · 내경",
+    "단턱 치수",
+    "다각형 규격",
+    "슬롯 치수",
+    "보스 · 축",
+    "포켓 치수",
+    "홀 규격",
+    "카운터보어",
+    "인서트 홀",
+    "소켓 치수",
+    "대칭 4홀",
+    "원형 배열",
+    "직선 배열",
+    "돌출 거리",
+    "컷 깊이",
+    "양면 거리",
+    "대칭 폭",
+    "벽 두께",
+    "모서리 반경",
+    "모따기 치수",
+    "형상 변환",
+    "치형 제원",
+    "편심 · 공차",
+    "기어 제원",
+    "부품 치수",
+    "본체 이름",
+    "객체 유형",
+    "고정 대상",
+    "접합 기준",
+    "동작 비율",
+    "검증 기준",
+    "출력 파일",
+)
+
+ALLOWED_TOOL_PATH_MARKERS = (
+    "새 탭",
+    "작성 >",
+    "수정 >",
+    "구성 >",
+    "조립 >",
+    "검사 >",
+    "유틸리티 >",
+    "브라우저 >",
+    "오버레이 >",
+    "스케치 마무리",
+)
+
+ALLOWED_PLANE_KEYWORDS = (
+    "평면",
+    "윗면",
+    "바닥면",
+    "하단면",
+    "상면",
+    "하면",
+    "측면",
+    "정면",
+    "후면",
+    "내측",
+    "외측",
+    "브라우저",
+    "오버레이",
+    "모서리",
+    "원통",
+    "단면",
+)
+
+TOOL_PATHS = {
+    "doc": "새 탭 옆 화살표 > 새로운 하이브리드 디자인",
+    "plane_offset": "구성 > 간격띄우기 평면",
+    "rect_extrude": "작성 > 스케치 작성 → 작성 > 직사각형 > 중심 직사각형(R) → 스케치 마무리 → 작성 > 돌출(E)",
+    "two_pt_rect_extrude": "작성 > 스케치 작성 → 작성 > 직사각형 > 2점 직사각형 → 스케치 마무리 → 작성 > 돌출(E)",
+    "circle_extrude": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+    "line_extrude": "작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+    "sketch_circle": "작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리",
+    "sketch_line": "작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리",
+    "plane_rect_extrude": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 직사각형 > 중심 직사각형(R) → 스케치 마무리 → 작성 > 돌출(E)",
+    "plane_circle_extrude": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 원 > 중심 지름 원(C) → 스케치 마무리 → 작성 > 돌출(E)",
+    "plane_line_extrude": "구성 > 간격띄우기 평면 → 작성 > 스케치 작성 → 작성 > 선(L) → 스케치 마무리 → 작성 > 돌출(E)",
+    "poly_extrude": "작성 > 스케치 작성 → 작성 > 폴리곤 > 외접 폴리곤 → 스케치 마무리 → 작성 > 돌출(E)",
+    "pattern": "작성 > 패턴 > 원형 패턴",
+    "chamfer": "수정 > 모따기",
+    "fillet": "수정 > 목깎기(F)",
+    "shell": "수정 > 쉘",
+    "move": "수정 > 이동/복사(M)",
+    "mirror": "작성 > 미러",
+    "inspect": "검사 > 측정(I) → 검사 > 단면 분석 → 검사 > 간섭",
+    "export": "브라우저 > 본체 우클릭 > 내보내기",
+    "overlay_demo": "오버레이 > [시범] 버튼 클릭",
+}
+
 FUSION_GHOST_HDR = """import adsk.core, adsk.fusion
 
 def _ghost_init(root):
@@ -407,7 +525,7 @@ def make_recipe(
         for op_idx, op in enumerate(st.get("operations", [])):
             op_copy = dict(op)
             op_copy["id"] = f"op-{idx + 1}-{op_idx + 1}"
-            op_copy["order"] = op_idx
+            op_copy["order"] = op_idx + 1
             norm_ops.append(op_copy)
         st["operations"] = norm_ops
         norm_steps.append(st)
@@ -459,8 +577,68 @@ def _check_text_guardrails(text: str, label: str, errors: list[str]) -> None:
         errors.append(f"{label}: '양면' Two-Sides extrude must not specify negative distance")
 
 
+_CANONICAL_MODE_SET = set(CANONICAL_OPERATION_MODES)
+_CANONICAL_LABEL_SET = set(CANONICAL_PARAM_LABELS)
+
+
+def _check_dimension_value_syntax(val: str, ctx_label: str, errors: list[str]) -> None:
+    if not val:
+        errors.append(f"[{ctx_label}] empty dimension value")
+        return
+    if re.search(r"\b(New Body|Join|Cut|Intersect|Two Sides)\b", val, re.I):
+        errors.append(f"[{ctx_label}] English mode leak in value: '{val}'")
+    if re.search(r"(?:·|\()\s*(새 본체|접합|양면 접합|잘라내기|교차)\s*\)?", val):
+        errors.append(f"[{ctx_label}] Korean mode leak in value: '{val}'")
+    if re.search(r"(?:지름|직경|파이)\s*Ø", val) or re.search(r"반지름\s*R\d", val):
+        errors.append(f"[{ctx_label}] redundant word+symbol in value: '{val}'")
+    if re.search(r"[ØR]\s+\d", val):
+        errors.append(f"[{ctx_label}] space after Ø/R in value: '{val}'")
+    if re.search(r"\b(?:deg|dia|phi)\b", val, re.I):
+        errors.append(f"[{ctx_label}] English unit abbr deg/dia/phi in value: '{val}'")
+    if re.search(r"×\S", val):
+        errors.append(f"[{ctx_label}] missing space after × in value: '{val}'")
+    if re.search(r"\S×\s+(?:[+-]?\d+(?:\.\d+)?(?:\s*(?:mm|×|\)|$)|$)|\(|\+|-)", val):
+        errors.append(f"[{ctx_label}] orthogonal × must have spaces on both sides: '{val}'")
+    if re.search(r"[0-9)],(?=\S)", val):
+        errors.append(f"[{ctx_label}] missing space after comma in value: '{val}'")
+    if re.search(r"\S@|@\S", val):
+        errors.append(f"[{ctx_label}] missing space around @ in value: '{val}'")
+    if re.search(r"(?<![\s<>!=])=|=(?![\s=])", val):
+        errors.append(f"[{ctx_label}] missing space around = in value: '{val}'")
+    without_nm = val.replace("N·m", "Nm")
+    if re.search(r"(?<!\s)·|·(?!\s)", without_nm):
+        errors.append(f"[{ctx_label}] missing space around · in value: '{val}'")
+    if "~" in val:
+        errors.append(f"[{ctx_label}] forbidden '~' range in value (use ' → '): '{val}'")
+    if re.search(r"\dmm³?\b", val):
+        errors.append(f"[{ctx_label}] missing space before mm/mm³ in value: '{val}'")
+    if re.search(r"\d\s+°", val):
+        errors.append(f"[{ctx_label}] unexpected space before ° in value: '{val}'")
+    if re.search(r"\b(?:E|Dr)\d+(?:\.\d+)?\b", val):
+        errors.append(f"[{ctx_label}] condensed var E/Dr in value: '{val}'")
+    if re.search(r"\(모따기\s*\d+(?:\.\d+)?\)", val):
+        errors.append(f"[{ctx_label}] chamfer without C/mm in value: '{val}'")
+
+
+def _check_labeled_list(items: list[dict[str, Any]], kind_label: str, errors: list[str]) -> None:
+    seen: set[str] = set()
+    for i, item in enumerate(items):
+        ctx_label = f"{kind_label}[{i + 1}]"
+        label = str(item.get("label") or "").strip()
+        value = str(item.get("value") or "").strip()
+        m = re.match(r"^(.+?)(?:\s+[1-4])?$", label)
+        base = m.group(1) if m else label
+        if base not in _CANONICAL_LABEL_SET:
+            errors.append(f"[{ctx_label}] non-canonical param label '{label}'")
+        if label in seen:
+            errors.append(f"[{ctx_label}] duplicate param label '{label}'")
+        elif label:
+            seen.add(label)
+        _check_dimension_value_syntax(value, f"{ctx_label}:{label}", errors)
+
+
 def validate_recipe(recipe: dict[str, Any], expected_steps: int = 8) -> None:
-    """Strictly validate a PartRecipe against CadLearning types.ts, HUD rules, and NOMAD v2.4.0 ICD."""
+    """Strictly validate a PartRecipe against CGSP-1.1 / CDGP-1.0, HUD rules, and NOMAD v2.4.0 ICD."""
     errors: list[str] = []
     required_top = [
         "id",
@@ -495,6 +673,8 @@ def validate_recipe(recipe: dict[str, Any], expected_steps: int = 8) -> None:
         errors.append(f"{recipe.get('id')}.ghostScript: missing '__CADPILOT_GHOST__' group id")
     if "addNewComponent" in ghost:
         errors.append(f"{recipe.get('id')}.ghostScript: must NOT call addNewComponent")
+    if re.search(r"Color\.create\(\s*(?:255|228)\s*,\s*(?:107|108)\s*,\s*36\b", ghost):
+        errors.append(f"{recipe.get('id')}.ghostScript: forbidden neon orange color")
 
     steps = recipe.get("steps", [])
     if len(steps) != expected_steps:
@@ -502,17 +682,33 @@ def validate_recipe(recipe: dict[str, Any], expected_steps: int = 8) -> None:
 
     for i, step in enumerate(steps):
         sid = step.get("id", f"step-{i}")
-        ak = step.get("actionKorean", "")
-        if not ak or len(ak) > 55:
-            errors.append(f"{sid}: actionKorean length {len(ak)} invalid (must be 1..55): '{ak}'")
+        title = str(step.get("title") or "").strip()
+        if not (2 <= len(title) <= 28):
+            errors.append(f"{sid}: title length {len(title)} invalid (must be 2..28): '{title}'")
+        cw = str(step.get("conceptWhy") or "").strip()
+        if not (10 <= len(cw) <= 150):
+            errors.append(f"{sid}: conceptWhy length {len(cw)} invalid (must be 10..150)")
+        ak = str(step.get("actionKorean") or "").strip()
+        if not (15 <= len(ak) <= 55):
+            errors.append(f"{sid}: actionKorean length {len(ak)} invalid (must be 15..55): '{ak}'")
+        if re.search(r"(?:^|\s)[1-9]\)\s", ak):
+            errors.append(f"{sid}: actionKorean must not contain numbered list: '{ak}'")
         if step.get("index") != i:
             errors.append(f"{sid}: index={step.get('index')} != {i}")
-        if not step.get("checklist"):
-            errors.append(f"{sid}: empty checklist")
-        if not step.get("targetValues"):
-            errors.append(f"{sid}: empty targetValues")
-        if not step.get("operations"):
-            errors.append(f"{sid}: empty operations[]")
+        tvs = step.get("targetValues") or []
+        if not (1 <= len(tvs) <= 4):
+            errors.append(f"{sid}: targetValues count {len(tvs)} invalid (must be 1..4)")
+        else:
+            _check_labeled_list(tvs, f"{sid}.targetValues", errors)
+        cls = step.get("checklist") or []
+        if not (1 <= len(cls) <= 4):
+            errors.append(f"{sid}: checklist count {len(cls)} invalid (must be 1..4)")
+        vnote = str(step.get("verifyCheckNote") or "").strip()
+        if not (10 <= len(vnote) <= 120):
+            errors.append(f"{sid}: verifyCheckNote length {len(vnote)} invalid (must be 10..120)")
+        ops = step.get("operations") or []
+        if not (1 <= len(ops) <= 5):
+            errors.append(f"{sid}: operations count {len(ops)} invalid (must be 1..5)")
 
         th = step.get("toolbarHint") or {}
         if th.get("zone") not in ALLOWED_ZONES:
@@ -526,21 +722,54 @@ def validate_recipe(recipe: dict[str, Any], expected_steps: int = 8) -> None:
             errors.append(f"{sid}: invalid verify.kind '{vf.get('kind')}'")
 
         _check_text_guardrails(ak, f"{sid}.actionKorean", errors)
-        _check_text_guardrails(step.get("conceptWhy", ""), f"{sid}.conceptWhy", errors)
+        _check_text_guardrails(cw, f"{sid}.conceptWhy", errors)
         for tip in step.get("tips", []):
             _check_text_guardrails(tip, f"{sid}.tips", errors)
 
-        for k, op in enumerate(step.get("operations", [])):
-            if op.get("order") != k or not isinstance(op.get("order"), int):
-                errors.append(f"{sid} op[{k}]: invalid order={op.get('order')}")
+        for k, op in enumerate(ops):
+            olabel = f"{sid}.op{k + 1}"
+            if op.get("order") != k + 1 or not isinstance(op.get("order"), int):
+                errors.append(f"{olabel}: invalid order={op.get('order')} (expected {k + 1})")
+            op_title = str(op.get("title") or "").strip()
+            if not (3 <= len(op_title) <= 45):
+                errors.append(f"{olabel}: op.title length {len(op_title)} invalid (3..45): '{op_title}'")
+            mode = str(op.get("operationMode") or "").strip()
+            if mode not in _CANONICAL_MODE_SET:
+                errors.append(f"{olabel}: invalid operationMode '{mode}'")
+            tool_path = str(op.get("toolPath") or "").strip()
+            if not tool_path or not any(m in tool_path for m in ALLOWED_TOOL_PATH_MARKERS):
+                errors.append(f"{olabel}: toolPath missing Korean UI marker: '{tool_path}'")
+            plane = str(op.get("planeOrFace") or "").strip()
+            if not plane or not any(kw in plane for kw in ALLOWED_PLANE_KEYWORDS):
+                errors.append(f"{olabel}: planeOrFace missing location keyword: '{plane}'")
+            else:
+                if "~" in plane:
+                    errors.append(f"{olabel}: planeOrFace forbidden '~': '{plane}'")
+                if re.search(r"[0-9)],(?=\S)", plane):
+                    errors.append(f"{olabel}: planeOrFace missing space after comma: '{plane}'")
+                if re.search(r"\b[XYZ]=", plane) or re.search(r"(?<![\s<>!=])=|=(?![\s=])", plane):
+                    errors.append(f"{olabel}: planeOrFace missing spaces around '=': '{plane}'")
+                if re.search(r"\dmm³?\b", plane):
+                    errors.append(f"{olabel}: planeOrFace missing space before mm: '{plane}'")
+            op_params = op.get("params") or []
+            if not (1 <= len(op_params) <= 6):
+                errors.append(f"{olabel}: params count {len(op_params)} invalid (must be 1..6)")
+            else:
+                _check_labeled_list(op_params, f"{olabel}.params", errors)
+                if mode == "양면 접합":
+                    for p in op_params:
+                        pv = str(p.get("value") or "")
+                        if re.search(r"(^|[^\d])-\s*\d", pv):
+                            errors.append(f"{olabel}: negative number in '양면 접합' param '{pv}'")
+
             oth = op.get("toolbarHint") or {}
             if oth and oth.get("zone") not in ALLOWED_ZONES:
-                errors.append(f"{sid} op[{k}]: invalid toolbarHint.zone '{oth.get('zone')}'")
+                errors.append(f"{olabel}: invalid toolbarHint.zone '{oth.get('zone')}'")
             ost = op.get("spatialTarget") or {}
             if ost:
-                _check_spatial_target(ost, f"{sid} op[{k}]", errors)
-            for p in op.get("params", []):
-                _check_text_guardrails(f"{p.get('label', '')} {p.get('value', '')}", f"{sid} op[{k}].params", errors)
+                _check_spatial_target(ost, olabel, errors)
+            for p in op_params:
+                _check_text_guardrails(f"{p.get('label', '')} {p.get('value', '')}", f"{olabel}.params", errors)
 
         if step.get("showMeScript"):
             _check_fusion_python(step["showMeScript"], f"{sid}.showMeScript", errors)
