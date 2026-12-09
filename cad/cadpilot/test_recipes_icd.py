@@ -892,3 +892,38 @@ def test_1b3_carrier_output_hub_monolithic_and_non_overlapping(monkeypatch: pyte
         (-4.25, -4.25, 4.25, 4.25, 4.25, 5.00), abs=1e-6
     )
 
+
+def test_1b4_cover_and_stator_housing_production_features(monkeypatch: pytest.MonkeyPatch) -> None:
+    r1b4 = json.loads(
+        (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b4-pcb-cover-assembly.json").read_text(encoding="utf-8")
+    )
+    step6_code = r1b4["steps"][6]["showMeScript"]
+    for tok in ("2.75", "0.30", "0.60", "0.95", "1.25", "-2.35", "3.80", "0.17"):
+        assert tok in step6_code, f"Missing production bulkhead/bolt token '{tok}' in 1B-4 step 7"
+
+    adsk_mod, core_mod, fusion_mod, app_cls = _build_mock_adsk()
+    monkeypatch.setitem(sys.modules, "adsk", adsk_mod)
+    monkeypatch.setitem(sys.modules, "adsk.core", core_mod)
+    monkeypatch.setitem(sys.modules, "adsk.fusion", fusion_mod)
+
+    app = app_cls()
+    app_cls._current = app
+    root = app.activeProduct.rootComponent
+    for idx, step in enumerate(r1b4["steps"]):
+        ns: dict = {}
+        exec(compile(step["showMeScript"], f"1b4_step{idx}", "exec"), ns)
+        ns["run"]("")
+
+    assert root.bRepBodies.count == 3
+    by_name = {b.name: b for b in root.bRepBodies}
+    assert set(by_name.keys()) == {"Rear_PCB_Cover", "Motor_Stator_Housing", "Board1_Ref"}
+    assert by_name["Rear_PCB_Cover"].aabb == pytest.approx(
+        (-4.25, -4.25, 0.0, 4.25, 4.25, 1.15), abs=1e-6
+    )
+    assert by_name["Motor_Stator_Housing"].aabb == pytest.approx(
+        (-4.25, -4.25, 1.15, 4.25, 4.25, 3.05), abs=1e-6
+    )
+    assert by_name["Board1_Ref"].aabb == pytest.approx(
+        (-3.30, -3.30, 0.65, 3.30, 3.30, 0.81), abs=1e-6
+    )
+

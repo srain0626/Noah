@@ -928,11 +928,78 @@ def run(_context: str):
     + """
 def run(_context: str):
     app, _d, root = _init()
+    cov = None
+    for i in range(root.bRepBodies.count):
+        if root.bRepBodies.item(i).name.startswith('Rear_PCB_Cover'):
+            cov = root.bRepBodies.item(i)
+            break
     sk = root.sketches.add(_offset_plane(root, 1.15))
     sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)
     sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.65)
     ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(1.90), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    ext.bodies.item(0).name = 'Motor_Stator_Housing'
+    housing = ext.bodies.item(0)
+    housing.name = 'Motor_Stator_Housing'
+
+    sk_bh = root.sketches.add(_offset_plane(root, 1.15))
+    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.75)
+    ej = root.features.extrudeFeatures.createInput(sk_bh.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)
+    ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))
+    ej.participantBodies = [housing]
+    root.features.extrudeFeatures.add(ej)
+
+    sk_cut = root.sketches.add(_offset_plane(root, 1.15))
+    sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.60)
+    for mx, my in ((-0.95, 0.0), (0.95, 0.0), (0.0, -1.25), (0.0, 1.25)):
+        sk_cut.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(mx, my, 0), 0.16)
+    sk_cut.sketchCurves.sketchLines.addCenterPointRectangle(
+        adsk.core.Point3D.create(0.0, -2.35, 0),
+        adsk.core.Point3D.create(0.50, -2.10, 0),
+    )
+    coll_cut = adsk.core.ObjectCollection.create()
+    for p in sk_cut.profiles:
+        coll_cut.add(p)
+    ec = root.features.extrudeFeatures.createInput(coll_cut, adsk.fusion.FeatureOperations.CutFeatureOperation)
+    ec.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))
+    ec.participantBodies = [housing]
+    root.features.extrudeFeatures.add(ec)
+
+    if cov is not None and cov != housing:
+        sk_b = root.sketches.add(root.xYConstructionPlane)
+        for k in range(6):
+            a = math.radians(60.0 * k)
+            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)
+        coll_b = adsk.core.ObjectCollection.create()
+        for p in sk_b.profiles:
+            coll_b.add(p)
+        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)
+        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(3.05))
+        eb.participantBodies = [cov, housing]
+        root.features.extrudeFeatures.add(eb)
+
+        sk_cb = root.sketches.add(root.xYConstructionPlane)
+        for k in range(6):
+            a = math.radians(60.0 * k)
+            sk_cb.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.30)
+        coll_cb = adsk.core.ObjectCollection.create()
+        for p in sk_cb.profiles:
+            coll_cb.add(p)
+        ecb = root.features.extrudeFeatures.createInput(coll_cb, adsk.fusion.FeatureOperations.CutFeatureOperation)
+        ecb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.33))
+        ecb.participantBodies = [cov]
+        root.features.extrudeFeatures.add(ecb)
+    else:
+        sk_b = root.sketches.add(_offset_plane(root, 1.15))
+        for k in range(6):
+            a = math.radians(60.0 * k)
+            sk_b.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.17)
+        coll_b = adsk.core.ObjectCollection.create()
+        for p in sk_b.profiles:
+            coll_b.add(p)
+        eb = root.features.extrudeFeatures.createInput(coll_b, adsk.fusion.FeatureOperations.CutFeatureOperation)
+        eb.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.90))
+        eb.participantBodies = [housing]
+        root.features.extrudeFeatures.add(eb)
+
     if app.activeViewport:
         app.activeViewport.fit()
 """,
