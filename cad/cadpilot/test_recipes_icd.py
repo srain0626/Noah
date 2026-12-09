@@ -893,13 +893,31 @@ def test_1b3_carrier_output_hub_monolithic_and_non_overlapping(monkeypatch: pyte
     )
 
 
+def test_1b2_sun_flange_clears_carrier_dowel_pins() -> None:
+    r1b2 = json.loads(
+        (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b2-herringbone-gears.json").read_text(encoding="utf-8")
+    )
+    step1_code = r1b2["steps"][1]["showMeScript"]
+    step2_code = r1b2["steps"][2]["showMeScript"]
+    assert "1.60" in step1_code and "1.70" not in step1_code
+    assert "1.25" in step2_code and "1.50" not in step2_code
+
+    r_pin_in_cm = 1.91252 - 0.25
+    r_flange_cm = 1.60
+    r_pcd_cm = 1.25
+    r_hole_cm = 0.16
+    assert r_pin_in_cm - r_flange_cm >= 0.05
+    assert r_flange_cm - (r_pcd_cm + r_hole_cm) >= 0.18
+
+
 def test_1b4_cover_and_stator_housing_production_features(monkeypatch: pytest.MonkeyPatch) -> None:
     r1b4 = json.loads(
         (REPO_ROOT / "cad/phase1b_actuator/cadpilot/noah-1b4-pcb-cover-assembly.json").read_text(encoding="utf-8")
     )
     step6_code = r1b4["steps"][6]["showMeScript"]
-    for tok in ("2.75", "0.30", "0.60", "0.95", "1.25", "-2.35", "3.80", "0.17"):
+    for tok in ("3.95", "4.00", "0.44", "1.60", "0.30", "0.60", "0.95", "1.25", "-2.35", "3.80", "0.17"):
         assert tok in step6_code, f"Missing production bulkhead/bolt token '{tok}' in 1B-4 step 7"
+    assert 3.80 + 0.44 < 4.25
 
     adsk_mod, core_mod, fusion_mod, app_cls = _build_mock_adsk()
     monkeypatch.setitem(sys.modules, "adsk", adsk_mod)

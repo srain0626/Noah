@@ -544,7 +544,7 @@ def run(_context: str):
     app, _d, root = _init()
     sun = _find_body(root, 'Sun_12T')
     sk = root.sketches.add(_offset_plane(root, 3.25))
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.70)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 1.60)
     sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 0.40)
     ei = root.features.extrudeFeatures.createInput(_ring_profile(sk), adsk.fusion.FeatureOperations.JoinFeatureOperation)
     ei.setDistanceExtent(False, adsk.core.ValueInput.createByReal(-0.2))
@@ -561,7 +561,7 @@ def run(_context: str):
     sk = root.sketches.add(_offset_plane(root, 3.05))
     for k in range(4):
         a = math.radians(90.0 * k + 45.0)
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.50 * math.cos(a), 1.50 * math.sin(a), 0), 0.16)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(1.25 * math.cos(a), 1.25 * math.sin(a), 0), 0.16)
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
@@ -935,13 +935,25 @@ def run(_context: str):
             break
     sk = root.sketches.add(_offset_plane(root, 1.15))
     sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.25)
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.65)
+    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 3.95)
     ext = root.features.extrudeFeatures.addSimple(_ring_profile(sk), adsk.core.ValueInput.createByReal(1.90), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
     housing = ext.bodies.item(0)
     housing.name = 'Motor_Stator_Housing'
 
+    sk_pil = root.sketches.add(_offset_plane(root, 1.45))
+    for k in range(6):
+        a = math.radians(60.0 * k)
+        sk_pil.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(3.80 * math.cos(a), 3.80 * math.sin(a), 0), 0.44)
+    coll_pil = adsk.core.ObjectCollection.create()
+    for p in sk_pil.profiles:
+        coll_pil.add(p)
+    epil = root.features.extrudeFeatures.createInput(coll_pil, adsk.fusion.FeatureOperations.JoinFeatureOperation)
+    epil.setDistanceExtent(False, adsk.core.ValueInput.createByReal(1.60))
+    epil.participantBodies = [housing]
+    root.features.extrudeFeatures.add(epil)
+
     sk_bh = root.sketches.add(_offset_plane(root, 1.15))
-    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 2.75)
+    sk_bh.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), 4.00)
     ej = root.features.extrudeFeatures.createInput(sk_bh.profiles.item(0), adsk.fusion.FeatureOperations.JoinFeatureOperation)
     ej.setDistanceExtent(False, adsk.core.ValueInput.createByReal(0.30))
     ej.participantBodies = [housing]
