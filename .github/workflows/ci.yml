@@ -1,0 +1,62 @@
+name: Noah CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  core-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml numpy scipy mujoco
+
+      - name: Stage 0 firmware pinmap & safety invariants (POSIX grade.sh)
+        run: bash firmware/actuator_esp32s3/grade.sh 0
+
+      - name: Repository ICD schema & Markdown relative link integrity
+        run: python scripts/verify_repo_integrity.py
+
+      - name: Herringbone planetary gear ISO 21771 verification
+        run: python cad/phase1b_actuator/scripts/generate_noah_herringbone_gears.py --verify
+
+      - name: CadPilot 14-module recipe & ICD tests
+        run: pytest cad/cadpilot/test_recipes_icd.py -v
+
+      - name: Standalone C++17 unit tests (noah_hardware, noah_mujoco_sim, noah_leg_controllers)
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror \
+            -Isoftware/ros2_ws/src/noah_hardware/include \
+            software/ros2_ws/src/noah_hardware/test/test_noah_hardware.cpp \
+            -o "$TMP/test_noah_hardware"
+          "$TMP/test_noah_hardware"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror \
+            -Isoftware/ros2_ws/src/noah_mujoco_sim/include \
+            -Isoftware/ros2_ws/src/noah_hardware/include \
+            software/ros2_ws/src/noah_mujoco_sim/test/test_mujoco_5param.cpp \
+            -o "$TMP/test_mujoco_5param"
+          "$TMP/test_mujoco_5param"
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror \
+            -Isoftware/ros2_ws/src/noah_leg_controllers/include \
+            software/ros2_ws/src/noah_leg_controllers/test/test_leg_controllers.cpp \
+            -o "$TMP/test_leg_controllers"
+          "$TMP/test_leg_controllers"
+
+      - name: URDF expansion, vcan daemon & MuJoCo twin / single-leg jig DoD tests
+        run: |
+          python software/ros2_ws/src/noah_description/scripts/expand_urdf.py --check
+          pytest software/ros2_ws/src/noah_hardware/test sim/mujoco/tests -v

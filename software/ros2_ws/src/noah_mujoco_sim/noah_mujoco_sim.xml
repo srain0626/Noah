@@ -1,0 +1,7 @@
+<library path="noah_mujoco_sim">
+  <class name="noah_mujoco_sim/NoahMujocoSystem"
+         type="noah_mujoco_sim::NoahMujocoSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>5-parameter MIT impedance MuJoCo SystemInterface matching noah_hardware.</description>
+  </class>
+</library>

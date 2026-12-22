@@ -1,0 +1,12 @@
+<library path="noah_leg_controllers">
+  <class name="noah_leg_controllers/HardstopHomingController"
+         type="noah_leg_controllers::HardstopHomingController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Sequential unloaded hardstop homing controller (Knee_FE -> Hip_FE -> Hip_AA).</description>
+  </class>
+  <class name="noah_leg_controllers/JigJumpController"
+         type="noah_leg_controllers::JigJumpController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Vertical MGN12H test jig squat, drop landing, and 3-stage jump controller.</description>
+  </class>
+</library>

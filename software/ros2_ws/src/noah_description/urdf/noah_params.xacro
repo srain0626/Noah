@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Synchronized with contracts/system_params.yaml v2.4.0 -->
+  <xacro:property name="body_len" value="0.408"/>
+  <xacro:property name="body_wid" value="0.140"/>
+  <xacro:property name="d1" value="0.039"/>
+  <xacro:property name="l1" value="0.160"/>
+  <xacro:property name="l2" value="0.160"/>
+  <xacro:property name="r_foot" value="0.014"/>
+  <xacro:property name="cam_x" value="0.270"/>
+  <xacro:property name="cam_z" value="0.018"/>
+  <xacro:property name="modport_x" value="0.030"/>
+  <xacro:property name="modport_z" value="0.052"/>
+
+  <xacro:property name="hip_aa_lower" value="-0.785398"/>
+  <xacro:property name="hip_aa_upper" value="0.785398"/>
+  <xacro:property name="hip_fe_lower" value="-1.047198"/>
+  <xacro:property name="hip_fe_upper" value="2.094395"/>
+  <xacro:property name="knee_fe_lower" value="-2.705260"/>
+  <xacro:property name="knee_fe_upper" value="-0.436332"/>
+
+  <xacro:property name="hip_torque_max" value="3.85"/>
+  <xacro:property name="knee_torque_max" value="5.49"/>
+  <xacro:property name="hip_vel_max" value="118.9"/>
+  <xacro:property name="knee_vel_max" value="79.3"/>
+</robot>

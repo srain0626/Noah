@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="noah_payload" params="payload parent">
+    <xacro:if value="${payload == 'arm_5dof'}">
+      <joint name="arm_base_fixed" type="fixed">
+        <parent link="${parent}"/>
+        <child link="arm_base_link"/>
+        <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      </joint>
+      <link name="arm_base_link">
+        <inertial>
+          <origin xyz="0.02 0 0.09" rpy="0 0 0"/>
+          <mass value="1.050"/>
+          <inertia ixx="0.012" ixy="0" ixz="0" iyy="0.014" iyz="0" izz="0.008"/>
+        </inertial>
+        <visual>
+          <origin xyz="0 0 0.09" rpy="0 0 0"/>
+          <geometry><box size="0.080 0.080 0.180"/></geometry>
+          <material name="noah_arm"><color rgba="0.80 0.55 0.20 1.0"/></material>
+        </visual>
+        <collision>
+          <origin xyz="0 0 0.09" rpy="0 0 0"/>
+          <geometry><box size="0.080 0.080 0.180"/></geometry>
+        </collision>
+      </link>
+    </xacro:if>
+
+    <xacro:if value="${payload == 'turret'}">
+      <joint name="turret_base_fixed" type="fixed">
+        <parent link="${parent}"/>
+        <child link="turret_link"/>
+        <origin xyz="0 0 0.030" rpy="0 0 0"/>
+      </joint>
+      <link name="turret_link">
+        <inertial>
+          <origin xyz="0 0 0.04" rpy="0 0 0"/>
+          <mass value="0.450"/>
+          <inertia ixx="0.0012" ixy="0" ixz="0" iyy="0.0012" iyz="0" izz="0.0015"/>
+        </inertial>
+        <visual>
+          <geometry><cylinder radius="0.045" length="0.060"/></geometry>
+          <material name="noah_turret"><color rgba="0.25 0.50 0.78 1.0"/></material>
+        </visual>
+        <collision>
+          <geometry><cylinder radius="0.045" length="0.060"/></geometry>
+        </collision>
+      </link>
+    </xacro:if>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,7 @@
+<library path="noah_hardware">
+  <class name="noah_hardware/NoahCanHardware"
+         type="noah_hardware::NoahCanHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Multi-bus SocketCAN 5-parameter MIT impedance SystemInterface (can0..can4).</description>
+  </class>
+</library>

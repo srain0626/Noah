@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<robot name="noah" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="payload" default="none"/>
+  <xacro:include filename="$(find noah_description)/urdf/noah_params.xacro"/>
+  <xacro:include filename="$(find noah_description)/urdf/noah_leg.xacro"/>
+  <xacro:include filename="$(find noah_description)/urdf/noah_payloads.xacro"/>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 -0.010" rpy="0 0 0"/>
+      <mass value="1.703"/>
+      <inertia ixx="0.012" ixy="0" ixz="0" iyy="0.032" iyz="0" izz="0.038"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.408 0.140 0.088"/></geometry>
+      <material name="noah_chassis"><color rgba="0.14 0.16 0.20 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.408 0.140 0.088"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+  <link name="imu_link"/>
+
+  <joint name="front_camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_camera_link"/>
+    <origin xyz="${cam_x} 0.0 ${cam_z}" rpy="0 0 0"/>
+  </joint>
+  <link name="front_camera_link"/>
+
+  <joint name="mount_top_front_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mount_top_front"/>
+    <origin xyz="${modport_x} 0.0 ${modport_z}" rpy="0 0 0"/>
+  </joint>
+  <link name="mount_top_front"/>
+
+  <xacro:noah_leg prefix="fl" parent="base_link" x_hip="0.204"  y_hip="0.070"  side_sign="1"/>
+  <xacro:noah_leg prefix="fr" parent="base_link" x_hip="0.204"  y_hip="-0.070" side_sign="-1"/>
+  <xacro:noah_leg prefix="rl" parent="base_link" x_hip="-0.204" y_hip="0.070"  side_sign="1"/>
+  <xacro:noah_leg prefix="rr" parent="base_link" x_hip="-0.204" y_hip="-0.070" side_sign="-1"/>
+
+  <xacro:noah_payload payload="$(arg payload)" parent="mount_top_front"/>
+</robot>

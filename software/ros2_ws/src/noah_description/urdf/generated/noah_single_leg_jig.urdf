@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="noah_single_leg_jig">
+  <link name="world" />
+  <joint name="jig_base_fixed" type="fixed">
+    <parent link="world" />
+    <child link="jig_rail_link" />
+    <origin xyz="0.0 0.0 0.240300" rpy="0 0 0" />
+  </joint>
+  <link name="jig_rail_link" />
+  <joint name="jig_vertical_joint" type="prismatic">
+    <parent link="jig_rail_link" />
+    <child link="jig_carriage_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.180" upper="0.300" effort="0.0" velocity="5.0" />
+    <dynamics damping="0.2" friction="0.0" />
+  </joint>
+  <link name="jig_carriage_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0" />
+      <mass value="2.500000" />
+      <inertia ixx="0.00800000" ixy="0" ixz="0" iyy="0.00800000" iyz="0" izz="0.00600000" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.08 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.060 0.092 0.092" />
+      </geometry>
+    </visual>
+  </link>
+  <joint name="fl_hip_aa_joint" type="revolute">
+    <parent link="jig_carriage_link" />
+    <child link="fl_hip_aa_link" />
+    <origin xyz="0.000000 0.000000 0.0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.785398" upper="0.785398" effort="3.8500" velocity="118.9000" />
+    <dynamics damping="0.02" friction="0.05" />
+  </joint>
+  <link name="fl_hip_aa_link">
+    <inertial>
+      <origin xyz="0.000000 0.020000 0.000000" rpy="0 0 0" />
+      <mass value="0.400000" />
+      <inertia ixx="0.00045000" ixy="0" ixz="0" iyy="0.00045000" iyz="0" izz="0.00038000" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.019500 0.0" rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder radius="0.0425" length="0.050" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.019500 0.0" rpy="1.570796 0 0" />
+      <geometry>
+        <cylinder radius="0.0425" length="0.050" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_hip_fe_joint" type="revolute">
+    <parent link="fl_hip_aa_link" />
+    <child link="fl_thigh_link" />
+    <origin xyz="0.0 0.039000 0.0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.047198" upper="2.094395" effort="3.8500" velocity="118.9000" />
+    <dynamics damping="0.02" friction="0.05" />
+  </joint>
+  <link name="fl_thigh_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 -0.072000" rpy="0 0 0" />
+      <mass value="0.425000" />
+      <inertia ixx="0.00120000" ixy="0" ixz="0" iyy="0.00125000" iyz="0" izz="0.00028000" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 -0.080000" rpy="0 0 0" />
+      <geometry>
+        <box size="0.038 0.024 0.160000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 -0.080000" rpy="0 0 0" />
+      <geometry>
+        <box size="0.038 0.024 0.160000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_knee_fe_joint" type="revolute">
+    <parent link="fl_thigh_link" />
+    <child link="fl_calf_link" />
+    <origin xyz="0.0 0.0 -0.160000" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-2.705260" upper="-0.436332" effort="5.4900" velocity="79.3000" />
+    <dynamics damping="0.02" friction="0.06" />
+  </joint>
+  <link name="fl_calf_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 -0.076800" rpy="0 0 0" />
+      <mass value="0.118000" />
+      <inertia ixx="0.00032000" ixy="0" ixz="0" iyy="0.00033000" iyz="0" izz="0.00004000" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 -0.080000" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.011" length="0.160000" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 -0.080000" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.011" length="0.160000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_foot_fixed" type="fixed">
+    <parent link="fl_calf_link" />
+    <child link="fl_foot_link" />
+    <origin xyz="0.0 0.0 -0.160000" rpy="0 0 0" />
+  </joint>
+  <link name="fl_foot_link">
+    <inertial>
+      <origin xyz="0.000000 0.000000 0.000000" rpy="0 0 0" />
+      <mass value="0.030000" />
+      <inertia ixx="0.00000240" ixy="0" ixz="0" iyy="0.00000240" iyz="0" izz="0.00000240" />
+    </inertial>
+    <visual>
+      <geometry>
+        <sphere radius="0.014000" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.014000" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="noah_leg" params="prefix parent x_hip y_hip side_sign">
+    <!-- Hip AA (+X axis, 0 rad = vertical downward) -->
+    <joint name="${prefix}_hip_aa_joint" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${prefix}_hip_aa_link"/>
+      <origin xyz="${x_hip} ${y_hip} 0.0" rpy="0 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${hip_aa_lower}" upper="${hip_aa_upper}" effort="${hip_torque_max}" velocity="${hip_vel_max}"/>
+      <dynamics damping="0.02" friction="0.05"/>
+    </joint>
+
+    <link name="${prefix}_hip_aa_link">
+      <inertial>
+        <origin xyz="0 ${side_sign * 0.020} 0" rpy="0 0 0"/>
+        <mass value="0.400"/>
+        <inertia ixx="0.00045" ixy="0" ixz="0" iyy="0.00045" iyz="0" izz="0.00038"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 ${side_sign * 0.0195} 0" rpy="1.570796 0 0"/>
+        <geometry><cylinder radius="0.0425" length="0.050"/></geometry>
+        <material name="noah_dark"><color rgba="0.18 0.20 0.24 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 ${side_sign * 0.0195} 0" rpy="1.570796 0 0"/>
+        <geometry><cylinder radius="0.0425" length="0.050"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Hip FE (+Y axis, offset d1 along Y, thigh along -Z at 0 rad) -->
+    <joint name="${prefix}_hip_fe_joint" type="revolute">
+      <parent link="${prefix}_hip_aa_link"/>
+      <child link="${prefix}_thigh_link"/>
+      <origin xyz="0 ${side_sign * d1} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${hip_fe_lower}" upper="${hip_fe_upper}" effort="${hip_torque_max}" velocity="${hip_vel_max}"/>
+      <dynamics damping="0.02" friction="0.05"/>
+    </joint>
+
+    <link name="${prefix}_thigh_link">
+      <inertial>
+        <origin xyz="0 0 ${-l1 * 0.45}" rpy="0 0 0"/>
+        <mass value="0.425"/>
+        <inertia ixx="0.00120" ixy="0" ixz="0" iyy="0.00125" iyz="0" izz="0.00028"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${-l1 * 0.5}" rpy="0 0 0"/>
+        <geometry><box size="0.038 0.024 ${l1}"/></geometry>
+        <material name="noah_cf"><color rgba="0.24 0.26 0.30 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-l1 * 0.5}" rpy="0 0 0"/>
+        <geometry><capsule radius="0.019" length="${l1}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Knee FE (+Y axis, L1 along -Z, negative angle flexes knee) -->
+    <joint name="${prefix}_knee_fe_joint" type="revolute">
+      <parent link="${prefix}_thigh_link"/>
+      <child link="${prefix}_calf_link"/>
+      <origin xyz="0 0 ${-l1}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${knee_fe_lower}" upper="${knee_fe_upper}" effort="${knee_torque_max}" velocity="${knee_vel_max}"/>
+      <dynamics damping="0.02" friction="0.06"/>
+    </joint>
+
+    <link name="${prefix}_calf_link">
+      <inertial>
+        <origin xyz="0 0 ${-l2 * 0.48}" rpy="0 0 0"/>
+        <mass value="0.118"/>
+        <inertia ixx="0.00032" ixy="0" ixz="0" iyy="0.00033" iyz="0" izz="0.00004"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${-l2 * 0.5}" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.011" length="${l2}"/></geometry>
+        <material name="noah_aero"><color rgba="0.30 0.34 0.40 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-l2 * 0.5}" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.011" length="${l2}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Foot-A spherical equivalent contact (R_foot = 0.014 m) -->
+    <joint name="${prefix}_foot_fixed" type="fixed">
+      <parent link="${prefix}_calf_link"/>
+      <child link="${prefix}_foot_link"/>
+      <origin xyz="0 0 ${-l2}" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}_foot_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.030"/>
+        <inertia ixx="0.0000024" ixy="0" ixz="0" iyy="0.0000024" iyz="0" izz="0.0000024"/>
+      </inertial>
+      <visual>
+        <geometry><sphere radius="${r_foot}"/></geometry>
+        <material name="noah_tpu"><color rgba="0.12 0.12 0.14 1.0"/></material>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${r_foot}"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+</robot>

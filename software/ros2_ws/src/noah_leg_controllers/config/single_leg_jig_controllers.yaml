@@ -1,0 +1,24 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000
+    noah_homing_controller:
+      type: noah_leg_controllers/HardstopHomingController
+    noah_jig_jump_controller:
+      type: noah_leg_controllers/JigJumpController
+
+noah_homing_controller:
+  ros__parameters:
+    leg_prefix: fl
+    side_sign: 1.0
+    torque_clamp_nm: 0.80
+    creep_velocity_rad_s: 0.50
+    velocity_lpf_cutoff_hz: 20.0
+    stall_velocity_threshold_rad_s: 0.05
+    stall_dwell_ms: 300
+
+noah_jig_jump_controller:
+  ros__parameters:
+    leg_prefix: fl
+    side_sign: 1.0
+    squat_cycles: 50
+    drop_height_m: 0.10

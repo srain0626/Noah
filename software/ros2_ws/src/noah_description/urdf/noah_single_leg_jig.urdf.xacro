@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot name="noah_single_leg_jig" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="carriage_mass" default="2.500"/>
+  <xacro:include filename="$(find noah_description)/urdf/noah_params.xacro"/>
+  <xacro:include filename="$(find noah_description)/urdf/noah_leg.xacro"/>
+
+  <link name="world"/>
+  <joint name="jig_base_fixed" type="fixed">
+    <parent link="world"/>
+    <child link="jig_rail_link"/>
+    <origin xyz="0 0 0.2403" rpy="0 0 0"/>
+  </joint>
+  <link name="jig_rail_link"/>
+
+  <joint name="jig_vertical_joint" type="prismatic">
+    <parent link="jig_rail_link"/>
+    <child link="jig_carriage_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.180" upper="0.300" effort="0.0" velocity="5.0"/>
+    <dynamics damping="0.2" friction="0.0"/>
+  </joint>
+  <link name="jig_carriage_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="$(arg carriage_mass)"/>
+      <inertia ixx="0.008" ixy="0" ixz="0" iyy="0.008" iyz="0" izz="0.006"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.08 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.060 0.092 0.092"/></geometry>
+      <material name="jig_plate"><color rgba="0.35 0.40 0.46 1.0"/></material>
+    </visual>
+  </link>
+
+  <xacro:noah_leg prefix="fl" parent="jig_carriage_link" x_hip="0.0" y_hip="0.0" side_sign="1"/>
+</robot>
