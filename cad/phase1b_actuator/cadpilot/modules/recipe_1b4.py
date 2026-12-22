@@ -83,8 +83,8 @@ def build_recipe() -> dict:
             menu_path="챔버 바닥면 → 작성 > 원(C) → 작성 > 돌출(E)",
             english_term="4x M3 PCB Standoff Bosses (+30 deg)",
             shortcut="C → E",
-            target_values=[("대칭 4홀", "(±12.92, ±23.62) / (∓26.92, ±0.62) mm"), ("보스 · 축", "4× Ø8.0 × +4.5 mm (Z = +6.5 mm)")],
-            checklist=["(+12.92,+23.62), (-26.92,+0.62), (-12.92,-23.62), (+26.92,-0.62) 확인", "Ø8.0 원 4개 → +4.5 mm 접합"],
+            target_values=[("대칭 4홀", "(±12.92, ±23.62) / (∓26.92, ±0.62) mm"), ("보스 · 축", "4× Ø6.8 × +4.5 mm (Z = +6.5 mm)")],
+            checklist=["(+12.92,+23.62), (-26.92,+0.62), (-12.92,-23.62), (+26.92,-0.62) 확인", "Ø6.8 원 4개 → +4.5 mm 접합"],
             tips=["Board1 v1.1은 PCB 기준 (±23.0, ±14.0) mm를 커버 내부에 +30° CCW 회전 장착합니다."],
             verify={"kind": "manual_or_timeline", "featureKeywords": ["Extrude"], "minTimelineCount": 3},
             zone="sketch_circle",
@@ -94,7 +94,7 @@ def build_recipe() -> dict:
             spatial_label="4× 스탠드오프 (+30°)",
             operations=[
                 make_op(
-                    title="4× Ø8.0 × +4.5 mm 스탠드오프 보스",
+                    title="4× Ø6.8 × +4.5 mm 스탠드오프 보스",
                     tool="중심 지름 원 + 돌출",
                     tool_path=TOOL_PATHS["circle_extrude"],
                     plane_or_face="챔버 바닥면 (Z = +2.0 mm)",
@@ -103,7 +103,7 @@ def build_recipe() -> dict:
                     hardware_ref="Board1 v1.1 4× M3 마운팅 (+30° CCW)",
                     params=[
                         ("대칭 4홀", "(+12.92, +23.62) / (-26.92, +0.62) mm 대칭"),
-                        ("보스 · 축", "4× Ø8.0 mm"),
+                        ("보스 · 축", "4× Ø6.8 mm"),
                         ("돌출 거리", "+4.5 mm (Z = +2.0 → +6.5 mm)", "primary"),
                     ],
                     zone="sketch_circle",
@@ -112,7 +112,7 @@ def build_recipe() -> dict:
                 )
             ],
             show_me_script=SHOWME_1B4[2],
-            verify_check_note="챔버 바닥(+30° 회전 4곳)에 Ø8.0 × 4.5 mm 스탠드오프 4개가 올라왔는지 확인하세요.",
+            verify_check_note="챔버 바닥(+30° 회전 4곳)에 Ø6.8 × 4.5 mm 스탠드오프 4개가 올라왔는지 확인하세요.",
         ),
         make_step(
             step_id="1b4-4-standoff-inserts",
@@ -153,12 +153,12 @@ def build_recipe() -> dict:
         make_step(
             step_id="1b4-5-xt30-pockets",
             title="30°/210° 직각 XT30PW 방사형 포켓",
-            concept_why="CN1/CN2 직각 XT30PW(2+2)-M이 PCD Ø76 볼트와 19 mm 이격해 빠져나오도록 30°/210° 폭 15 mm 포켓(바닥 국소 컷아웃 포함)을 뚫습니다.",
-            action_korean="30°/210° 방향에 폭 15 mm 직각 XT30PW 포켓을 파세요.",
+            concept_why="CN1/CN2 직각 XT30PW(2+2)-M(폭 15.89 mm)이 PCD Ø76 볼트와 이격해 빠져나오도록 30°/210° 폭 16.8 mm 포켓(바닥 국소 컷아웃 포함)을 뚫습니다.",
+            action_korean="30°/210° 방향에 폭 16.8 mm 직각 XT30PW 포켓을 파세요.",
             menu_path="커버 윗면 → 작성 > 선(L) → 작성 > 돌출(E)",
             english_term="CN1/CN2 XT30PW Radial Pockets (30/210 deg)",
             shortcut="L → E",
-            target_values=[("기준 위치", "30.0° / 210.0° (볼트 간격 19.0 mm)"), ("슬롯 치수", "폭 15.0 mm · Z = 0.0 → +11.5 mm")],
+            target_values=[("기준 위치", "30.0° / 210.0° (볼트 간격 18.1 mm)"), ("슬롯 치수", "폭 16.8 mm · Z = 0.0 → +11.5 mm")],
             checklist=["30°/210° 양측 XT30PW 인출구 관통 컷", "Act-B 50.0 mm 외곽 돌출 0 mm 확인"],
             verify={"kind": "manual_or_timeline", "featureKeywords": ["Extrude"], "minTimelineCount": 5},
             zone="sketch_rect",
@@ -177,7 +177,7 @@ def build_recipe() -> dict:
                     hardware_ref="CN1/CN2 XT30PW(2+2)-M.G.B (C19268030)",
                     params=[
                         ("기준 위치", "30.0° / 210.0° (PCD Ø76 볼트 19.0 mm 이격)"),
-                        ("슬롯 치수", "폭 15.0 mm · -11.5 mm (전체 관통)", "primary"),
+                        ("슬롯 치수", "폭 16.8 mm · -11.5 mm (전체 관통)", "primary"),
                     ],
                     zone="sketch_rect",
                     spatial_kind="point3d",
@@ -185,7 +185,7 @@ def build_recipe() -> dict:
                 )
             ],
             show_me_script=SHOWME_1B4[4],
-            verify_check_note="30°/210° 양측 벽면과 국소 바닥에 폭 15.0 mm XT30PW 포켓이 관통되었는지 확인하세요.",
+            verify_check_note="30°/210° 양측 벽면과 국소 바닥에 폭 16.8 mm XT30PW 포켓이 관통되었는지 확인하세요.",
         ),
         make_step(
             step_id="1b4-6-usbc-antenna",

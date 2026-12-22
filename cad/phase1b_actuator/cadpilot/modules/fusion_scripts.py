@@ -842,7 +842,7 @@ def run(_context: str):
     cov = _find_body(root, 'Rear_PCB_Cover')
     sk = root.sketches.add(_offset_plane(root, 0.20))
     for sx, sy in ((1.292, 2.362), (-2.692, 0.062), (-1.292, -2.362), (2.692, -0.062)):
-        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.40)
+        sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(sx, sy, 0), 0.34)
     coll = adsk.core.ObjectCollection.create()
     for p in sk.profiles:
         coll.add(p)
@@ -881,10 +881,10 @@ def run(_context: str):
         c, s = math.cos(math.radians(ang_deg)), math.sin(math.radians(ang_deg))
         nx, ny = -s, c
         pts = [
-            (2.40 * c - 0.75 * nx, 2.40 * s - 0.75 * ny),
-            (4.35 * c - 0.75 * nx, 4.35 * s - 0.75 * ny),
-            (4.35 * c + 0.75 * nx, 4.35 * s + 0.75 * ny),
-            (2.40 * c + 0.75 * nx, 2.40 * s + 0.75 * ny),
+            (2.40 * c - 0.84 * nx, 2.40 * s - 0.84 * ny),
+            (4.35 * c - 0.84 * nx, 4.35 * s - 0.84 * ny),
+            (4.35 * c + 0.84 * nx, 4.35 * s + 0.84 * ny),
+            (2.40 * c + 0.84 * nx, 2.40 * s + 0.84 * ny),
         ]
         for i in range(4):
             p0, p1 = pts[i], pts[(i + 1) % 4]

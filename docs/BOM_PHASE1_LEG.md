@@ -36,7 +36,7 @@
 | **CAN 트랜시버** | `SN65HVD230DR` | `C12084` | SOIC-8 | Extended |
 | **전원 + CAN 직각 커넥터 ×2** | `XT30PW(2+2)-M.G.B` (`CN1, CN2` — `1:VM, 2:GND, 3:CAN_H, 4:CAN_L`) | `C19268030` | TH (직각) | Extended |
 | **CAN ESD 보호 다이오드** | `PESD1CAN,215` (`D4`) | `C15771` | SOT-23 | Extended |
-| **3.3V LDO** | `AP2112K-3.3TRG1` | `C51118` | SOT-23-5 | Extended |
+| **3.3V LDO** | `AP2112K-3.3TRG1` *(호환 `C51118`)* | `C23380830` | SOT-23-5 | Extended |
 
 > [!WARNING]
 > JLCPCB 주문 직전 `Extended` 부품의 실시간 재고 및 수수료를 반드시 재확인하세요. 초기 검토했던 `Option A`(`FD6288T`, `INA240`, `TPS54302` 등)는 `v1.0` (`Ø54 mm`) 면적 제약으로 채택하지 않았으며 `v1.1` (`Ø66 mm`)에서도 검증된 `Option B`를 유지합니다.

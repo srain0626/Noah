@@ -156,6 +156,7 @@ flowchart LR
 4. **신호 무결성 및 `Board1 v1.1` 업그레이드 요약**
    * `v1.0` (`Ø54.0 mm`) → `v1.1` (`Ø66.0 mm`, 면적 `+49.4%`): 직각(ㄱ자) `XT30PW(2+2)-M.G.B` (`C19268030`) 적용으로 `Act-B 50.0 mm` 축방향 여유를 확보하고, CAN ESD `D4 PESD1CAN,215` (`C15771`)를 추가했으며, Numba-JIT PathFinder로 57넷 전수 `DRC 0건` 재라우팅을 완료했습니다.
    * **발주 전 Gerber 패드 애뉼러 링 복원**: EasyEDA Pro 4.1.126 `pcb_PrimitivePad.modify` 이동 시 독립 패드 7개의 구리 랜드 외경이 `1/25.4` 축소되던 버그(`0.097 / 0.140 mm`)를 발주 전 검수에서 검출해 `SHA/SHB/SHC` **`Ø3.8 mm`** · `4× M3` **`Ø5.5 mm`** 로 복원하고, 재내보낸 `GTL/GBL` (`3.8 / 5.5 mm`) 및 `GTS/GBS` (`3.902 / 5.602 mm`) Gerber 아퍼처 실측 검증과 라이브 `DRC 0건`을 완료했습니다.
+   * **발주 전 최종 더블체크 패치 (2026-12-22)**: 품절/저재고 부품 2종을 1:1 핀투핀 대체품(`C15849 → C90540` `FH 1µF 50V X7R 0603`, `C51118 → C23380830` `TECH PUBLIC AP2112K-3.3TRG1`)으로 교체하고, [reinforce_and_verify_gerber_v11.py](../hardware/jlcpcb/scripts/reinforce_and_verify_gerber_v11.py)로 3상 출력(`SHA/SHB/SHC`, 특히 `SHB` 우측 `GTL→GBL` `2.4~2.6 mm` 병렬 브리지)·션트(`SPA/SPB/SPC` 3핀 컬렉터+광폭 버스)·`U2 EPAD→GND`·`R7~R9/Q1,Q3,Q5/CN1,CN2` 스티칭 비아 **`+61`개**(`GTL 75 + GBL 19` 광폭 세그먼트, `min_added_clr GTL=0.144 mm / GBL=0.467 mm`, 4층 거버 57/57넷 `0` 오픈·`0` 쇼트)를 보강했습니다.
    * `USB_D+ = 17.13 mm`, `USB_D- = 14.81 mm` (편차 `2.32 mm`), `CAN_H = 90.16 mm`, `CAN_L = 90.94 mm` (편차 `0.78 mm`), `CAN_TX = 23.12 mm`, `CAN_RX = 16.43 mm`.
 
 ---

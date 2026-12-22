@@ -15,7 +15,7 @@
 | MCU | ESP32-S3-WROOM-1-N8 | C2913198 |
 | 엔코더 (STD 재고 0이라 교체) | MT6701CT-ACD-R | C3202694 |
 | CAN 트랜시버 | SN65HVD230DR (TI) | C12084 |
-| 3.3V LDO | AP2112K-3.3TRG1 | C51118 |
+| 3.3V LDO | AP2112K-3.3TRG1 *(호환 C51118)* | C23380830 |
 
 > 전체 64개 부품(28종) 최종 BOM: [BOM_Noah_QDD_FOC_v1.1.csv](../jlcpcb/BOM_Noah_QDD_FOC_v1.1.csv)
 
